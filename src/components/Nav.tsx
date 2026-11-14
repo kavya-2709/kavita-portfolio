@@ -103,11 +103,13 @@ export default function Nav() {
               : "border-ink/10 bg-paper-white/90 backdrop-blur-md"
           }`}
         >
-          {/* Avatar doubles as the home link, which is what the wordmark did. */}
+          {/* Avatar doubles as the home link, which is what the wordmark did.
+              Hidden on phones: with the menu button taking the left corner
+              there is no room for both, and the menu carries a route home. */}
           <Link
             to="/"
             aria-label={`${profile.name}, home`}
-            className="shrink-0 rounded-full"
+            className="hidden shrink-0 rounded-full sm:block"
           >
             <img
               src="/avatar.webp"
@@ -172,14 +174,16 @@ export default function Nav() {
             </a>
           </div>
 
-          {/* Phones: the routes live behind this. */}
+          {/* Phones: the routes live behind this, in the left corner the
+              avatar used to hold. `order-first` because the desktop middle
+              is written above it in the markup. */}
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-controls="nav-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className={`flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 sm:hidden ${
+            className={`order-first flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 sm:hidden ${
               overPond
                 ? "border-white/40 text-white"
                 : "border-ink/15 text-ink"
@@ -207,6 +211,28 @@ export default function Nav() {
               )}
             </svg>
           </button>
+
+          {/* Phones: availability sits in the bar rather than inside the
+              menu, where it was only visible to someone who went looking.
+              It fills the space the routes left, so the capsule reads as
+              three things with a purpose rather than two and a gap. */}
+          <a
+            href="#contact"
+            className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1 sm:hidden"
+          >
+            <span
+              className={`font-geist text-body-sm whitespace-nowrap transition-colors duration-500 ${
+                overPond ? "text-white" : "text-ink"
+              }`}
+            >
+              {/* "Available for work" clips to "Available fo..." once the
+                  capsule is under about 360px, so the narrowest phones get
+                  the short form rather than an ellipsis. */}
+              Available
+              <span className="hidden min-[360px]:inline"> for work</span>
+            </span>
+            <AvailabilityDot />
+          </a>
 
           <LiquidButton
             href={profile.links.resume}
@@ -243,14 +269,6 @@ export default function Nav() {
                 {l.label}
               </Link>
             ))}
-            <a
-              href="#contact"
-              onClick={() => setMenuOpen(false)}
-              className="font-geist text-body-sm text-graphite flex items-center gap-2.5 px-4 pt-3 pb-1"
-            >
-              Available for work
-              <AvailabilityDot />
-            </a>
           </nav>
         </div>
       </div>
