@@ -378,6 +378,13 @@ export const beyondScreen = [
 ];
 
 /** Selected work cards — copy and imagery pulled from the Framer portfolio. */
+/** The heading beside the work rail, finished by whichever card you are on. */
+export const workStatement = {
+  before: "Work I shipped, designed for",
+  resting: "the next step",
+  lead: "Edtech, car care and exam prep. Different industries, same job: making the next step obvious.",
+};
+
 export const workIndex = {
   eyebrow: "Case studies",
   title: "Work",
@@ -400,6 +407,10 @@ export const selectedWork = [
   {
     index: "01",
     slug: "intelgrader",
+    /** The one thing this project was really about, and why. */
+    keyword: "clarity",
+    detail:
+      "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
     meta: "Intelgrader",
     title: "Redesigning Intelgrader, one paper at a time",
     impact:
@@ -413,6 +424,10 @@ export const selectedWork = [
   {
     index: "02",
     slug: "clean4wheels",
+    /** The one thing this project was really about, and why. */
+    keyword: "trust",
+    detail:
+      "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
     title:
       "Transformed car care into a seamless multi-panel digital ecosystem to boost efficiency",
@@ -430,6 +445,10 @@ export const selectedWork = [
   {
     index: "03",
     slug: "niopractice",
+    /** The one thing this project was really about, and why. */
+    keyword: "focus",
+    detail:
+      "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
     title:
       "Designed test prep experience to make student-centric practice more engaging",

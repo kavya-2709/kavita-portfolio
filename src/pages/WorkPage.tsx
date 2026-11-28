@@ -144,8 +144,8 @@ export default function WorkPage() {
             </motion.div>
 
             <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-              {selectedWork.map((item, i) => (
-                <ProjectCard key={item.slug} item={item} i={i} />
+              {selectedWork.map((item) => (
+                <ProjectCard key={item.slug} item={item} />
               ))}
             </div>
           </Container>

@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
 import type { selectedWork } from "../lib/content";
-import { EASE } from "./ui";
 import { LiquidButton } from "./LiquidButton";
 import { ArrowUpRightIcon } from "./icons";
 import { themeFor } from "../lib/surfaces";
@@ -25,21 +23,35 @@ import BentoMedia from "./BentoMedia";
  */
 export default function ProjectCard({
   item,
-  i = 0,
+  open = false,
 }: {
   item: (typeof selectedWork)[number];
-  i?: number;
+  /**
+   * Shows the project's detail instead of its keyword. Same bubble as the
+   * Fun cards: one element that grows, so it reads as the word opening out
+   * rather than two chips swapping.
+   */
+  open?: boolean;
 }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.7, ease: EASE, delay: i * 0.06 }}
+    <article
+      // No entrance animation on the card itself. Inside the horizontal
+      // rail its `whileInView` never fired, because the observer could not
+      // agree the card was on screen, so every card sat at opacity 0 and the
+      // section rendered empty. Nothing whose visibility matters should hang
+      // off an animation that can fail to run.
       className={`border-ink/[0.06] rounded-cards flex h-full flex-col border p-5 md:p-6 ${
         themeFor(item.slug).surface
       }`}
     >
+      <div
+        className={`font-geist text-body-sm bg-white/70 mb-4 inline-block self-start rounded-[1.75rem] rounded-bl-[0.5rem] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          open ? "text-ink px-6 py-4 leading-[1.55]" : "text-ink px-5 py-2.5 font-semibold"
+        }`}
+      >
+        {open ? item.detail : item.keyword}
+      </div>
+
       <BentoMedia hero={item.hero} heroAlt={item.heroAlt} thumbs={item.shots} />
 
       <div className="font-geist text-body-sm text-graphite/70 mt-5 flex items-center gap-3">
@@ -72,6 +84,6 @@ export default function ProjectCard({
           </LiquidButton>
         ) : null}
       </div>
-    </motion.article>
+    </article>
   );
 }
