@@ -1,176 +1,32 @@
-import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
 import { selectedWork } from "../lib/content";
 import { Container } from "../components/ui";
-import { LiquidButton } from "../components/LiquidButton";
-import { ArrowUpRightIcon } from "../components/icons";
-import { themeFor } from "../lib/surfaces";
 import { TYPE } from "../lib/type";
-import { Clean4Wheels, NioPractice } from "../components/scenes/mockups";
-
-const NAV_OFFSET = 100;
-const STACK_STEP = 24;
+import ProjectCard from "../components/ProjectCard";
 
 /**
- * Selected work, as a stack of editorial case-study cards.
+ * Selected work, on the same anatomy as the Fun cards.
  *
- * Card anatomy: index and client, headline, impact line, tags and a labelled
- * action down the left, with the work itself on the right. Each card carries
- * a different solid neutral so the stack reads as three distinct pieces
- * rather than one long white column.
+ * This replaces a scroll-driven sticky stack. The stack looked good but it
+ * pinned each card to the viewport and scaled it as you passed, so the three
+ * studies could only be read one at a time and never compared, and on a
+ * phone it spent most of a screen's height on the animation. A plain grid
+ * shows all three at once and matches Fun.
  */
-
-/** Placeholder shown only when a case-study export is missing. */
-function MockPanel({ kind }: { kind: "clean4wheels" | "niopractice" | null }) {
-  if (kind === "clean4wheels")
-    return (
-      <div className="h-full w-full p-3">
-        <Clean4Wheels />
-      </div>
-    );
-  if (kind === "niopractice")
-    return (
-      <div className="h-full w-full p-3">
-        <NioPractice />
-      </div>
-    );
-  return null;
-}
-
-function WorkCard({
-  item,
-  i,
-  total,
-}: {
-  item: (typeof selectedWork)[number];
-  i: number;
-  total: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [imgOk, setImgOk] = useState(true);
-  // how far this card has travelled out of view beneath the next one
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const isLast = i === total - 1;
-  const scale = useTransform(scrollYProgress, [0, 1], [1, isLast ? 1 : 0.88]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, isLast ? 1 : 0.3]);
-
-  return (
-    <div
-      ref={ref}
-      className="sticky"
-      style={{ top: NAV_OFFSET + i * STACK_STEP, paddingBottom: STACK_STEP }}
-    >
-      <motion.article
-        style={{ scale, opacity, transformOrigin: "top center" }}
-        className={`group border-ink/[0.06] rounded-cards border p-6 md:p-10 lg:p-12 ${
-          themeFor(item.slug).surface
-        }`}
-      >
-        {/* Two columns from lg: the story left, the work right. Below that
-            they stack, because a 50/50 split at tablet width sets the
-            headline three words to a line. */}
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
-          <div>
-            <div className="font-geist text-body-sm text-graphite/70 flex items-center gap-3">
-              <span>{item.index}</span>
-              <span className="bg-ink/15 h-px w-6" />
-              <span>{item.meta}</span>
-            </div>
-
-            <h3 className={`${TYPE.h3} mt-5`}>
-              {item.title}
-            </h3>
-
-            <p className={`${TYPE.body} mt-4`}>
-              {item.impact}
-            </p>
-
-            <ul className="mt-7 flex flex-wrap gap-2">
-              {item.tags.map((t) => (
-                <li
-                  key={t}
-                  className="border-ink/[0.06] font-geist text-body-sm text-graphite rounded-full border bg-white px-4 py-1.5"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
-
-            <LiquidButton
-              to={`/work/${item.slug}`}
-              className="mt-8"
-            >
-              Read case study
-              <ArrowUpRightIcon />
-            </LiquidButton>
-          </div>
-
-          {/* The work itself, on a white plate so the mockups read against
-              the card's tone rather than sinking into it. Uses the exported
-              image when it exists and falls back to the built UI panel, so a
-              missing export degrades to a placeholder, not a broken image. */}
-          <div className="rounded-images aspect-[16/10] w-full overflow-hidden bg-white">
-            {imgOk && item.image ? (
-              <img
-                src={item.image}
-                alt={`${item.meta} case study`}
-                loading="lazy"
-                onError={() => setImgOk(false)}
-                className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-              />
-            ) : item.screens ? (
-              <div className="flex h-full w-full items-end justify-center gap-3 px-4 pt-6 md:gap-5 md:px-8">
-                {item.screens.map((src, n) => (
-                  <img
-                    key={src}
-                    src={src}
-                    alt={`${item.meta} screen ${n + 1}`}
-                    loading="lazy"
-                    className={`border-ink/10 h-full w-auto rounded-t-[14px] border border-b-0 object-cover object-top transition-transform duration-700 group-hover:-translate-y-1.5 ${
-                      n === 2 ? "hidden sm:block" : ""
-                    }`}
-                  />
-                ))}
-              </div>
-            ) : (
-              <MockPanel kind={item.mock} />
-            )}
-          </div>
-        </div>
-      </motion.article>
-    </div>
-  );
-}
-
 export default function SelectedWork() {
   return (
     <section id="work" className="relative py-14 md:py-20">
       <Container>
         <div className="max-w-3xl">
-          <h2 className={TYPE.h2}>
-            Selected work
-          </h2>
+          <h2 className={TYPE.h2}>Selected work</h2>
           <p className={`${TYPE.lead} mt-4`}>
-            Booking, exam prep and property. Different industries, same job:
+            Edtech, car care and exam prep. Different industries, same job:
             making the next step obvious.
           </p>
         </div>
 
-        {/* Sticky stack: each card parks a little lower than the last, so the
-            next one slides up and settles on top of it. Sticky does the
-            stacking in pure CSS, so if the scroll-driven scale never runs the
-            cards still stack rather than the section breaking. */}
-        <div className="mt-14">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {selectedWork.map((item, i) => (
-            <WorkCard
-              key={item.index}
-              item={item}
-              i={i}
-              total={selectedWork.length}
-            />
+            <ProjectCard key={item.slug} item={item} i={i} />
           ))}
         </div>
       </Container>

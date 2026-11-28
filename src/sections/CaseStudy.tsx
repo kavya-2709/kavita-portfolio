@@ -80,8 +80,8 @@ export default function CaseStudy() {
           className="rounded-images bg-mist-gray mt-14 aspect-[16/10] w-full overflow-hidden"
         >
           <img
-            src={item.image}
-            alt={`${item.meta} — case study`}
+            src={item.hero}
+            alt={item.heroAlt}
             className="h-full w-full object-cover"
           />
         </motion.div>

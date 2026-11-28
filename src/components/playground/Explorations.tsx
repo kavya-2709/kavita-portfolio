@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Container } from "../ui";
 import { TYPE } from "../../lib/type";
 import { LiquidButton } from "../LiquidButton";
-import { ExternalIcon, PlayIcon } from "../icons";
+import { ArrowUpRightIcon, ExternalIcon, PlayIcon } from "../icons";
 import { explorations as copy } from "../../lib/content";
 
 /**
@@ -23,7 +23,20 @@ import { explorations as copy } from "../../lib/content";
  * Pointer, keyboard and tap all drive it, and it is legible with no
  * interaction at all: the first card is open by default.
  */
-export default function Explorations() {
+export default function Explorations({
+  as = "h1",
+  more = false,
+}: {
+  /**
+   * The statement is the page title on /fun, so it is an h1 there. On the
+   * homepage it is one section among several and the hero already owns the
+   * h1, so it drops to an h2 and to the section heading size with it.
+   */
+  as?: "h1" | "h2";
+  /** Shows a way through to /fun. Only wanted where this is an excerpt. */
+  more?: boolean;
+}) {
+  const Heading = as;
   /**
    * Nothing is open until you point at something.
    *
@@ -42,13 +55,19 @@ export default function Explorations() {
           {/* The statement. Sticky so it holds the thought while you read
               across the cards, which is what it does in the reference. */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <h1 className={TYPE.h1}>
+            <Heading className={as === "h1" ? TYPE.h1 : TYPE.h2}>
               {copy.headingBefore}{" "}
               <span className="font-serif-display text-[color:#ef5a22] italic">
                 {active === null ? copy.restingTag : copy.items[active].tag}
               </span>
-            </h1>
+            </Heading>
             <p className={`${TYPE.body} mt-6`}>{copy.lead}</p>
+            {more ? (
+              <LiquidButton to="/fun" size="sm" className="mt-6">
+                {copy.moreCta}
+                <ArrowUpRightIcon />
+              </LiquidButton>
+            ) : null}
           </div>
 
             <ul

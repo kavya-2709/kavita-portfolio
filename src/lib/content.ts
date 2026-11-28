@@ -382,13 +382,36 @@ export const workIndex = {
   eyebrow: "Case studies",
   title: "Work",
   subhead:
-    "Three products across car care, exam prep and property. Different users, same job: making the next step obvious.",
+    "Three products across edtech, car care and exam prep. Different users, same job: making the next step obvious.",
   cta: "Read case study",
 };
 
+/**
+ * The three studies, newest first.
+ *
+ * `study: false` means there is no case-study page written yet, so the card
+ * shows the work without a button that would lead nowhere.
+ *
+ * `shots` feed the shared bento: a hero and up to two supporting frames.
+ * Intelgrader has only its landing export so far, so its hero takes the
+ * whole block rather than sitting above an empty row.
+ */
 export const selectedWork = [
   {
     index: "01",
+    slug: "intelgrader",
+    meta: "Intelgrader",
+    title: "Redesigning Intelgrader, one paper at a time",
+    impact:
+      "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
+    tags: ["EdTech", "Landing page", "Design system"],
+    study: false,
+    hero: "/work/intelgrader.webp",
+    heroAlt: "The Intelgrader landing page",
+    shots: [] as { src: string; alt: string }[],
+  },
+  {
+    index: "02",
     slug: "clean4wheels",
     meta: "Clean4Wheels",
     title:
@@ -396,39 +419,29 @@ export const selectedWork = [
     impact:
       "Reduced booking complexity by 28% through a simplified, trust-driven booking experience, and cut manual operations by 70% while increasing service transparency with end-to-end verification.",
     tags: ["Automotive services", "Multi-panel platform", "Design system"],
-    mock: "clean4wheels" as const,
-    image: "/work/clean4wheels.webp",
-    screens: null,
+    study: true,
+    hero: "/work/clean4wheels.webp",
+    heroAlt: "Clean4Wheels across customer, valet and manager screens",
+    shots: [
+      { src: "/work/clean4wheels/cleaner-platform.webp", alt: "The valet and manager platform" },
+      { src: "/work/clean4wheels/design-system.webp", alt: "The Clean4Wheels design system" },
+    ],
   },
   {
-    index: "02",
+    index: "03",
     slug: "niopractice",
     meta: "NioPractice",
     title:
       "Designed test prep experience to make student-centric practice more engaging",
     impact:
-      "Improved subject selection UX for custom tests, reducing drop-offs by 35%, and simplified the custom test creation flow — reducing friction and boosting quiz starts.",
+      "Improved subject selection for custom tests, cutting drop-offs by 35%, and shortened the test creation flow so fewer students abandoned it before the first question.",
     tags: ["EdTech", "Test preparation", "Information architecture"],
-    mock: "niopractice" as const,
-    image: "/work/nio.webp",
-    screens: null,
-  },
-  {
-    index: "03",
-    slug: "housing",
-    meta: "Housing.com",
-    title:
-      "Enhanced onboarding & chat experience to improve trust and retention",
-    impact:
-      "Streamlined the first-time experience to highlight platform value, and built safer UX that improved user trust and retention through the in-app chat interface.",
-    tags: ["PropTech marketplace", "Onboarding", "Trust & safety"],
-    mock: null,
-    image: "/work/housing.webp",
-    // real exported screens — used if the composed hero image isn't present
-    screens: [
-      "/work/housing-onboarding.png",
-      "/work/housing-chat-intro.png",
-      "/work/housing-chat.png",
+    study: true,
+    hero: "/work/nio.webp",
+    heroAlt: "NioPractice across its practice and test screens",
+    shots: [
+      { src: "/work/nio/practice-hub.webp", alt: "The Practice Hub" },
+      { src: "/work/nio/test-creation.webp", alt: "Creating a custom test" },
     ],
   },
 ];
@@ -572,6 +585,7 @@ export const explorations = {
   /** The word the heading rests on when no card is being pointed at. */
   restingTag: "curiosity",
   lead: "Weekends and evenings, mostly built with AI in the loop. Each one started as a question I could not stop poking at.",
+  moreCta: "All of it",
   liveCta: "Live site",
   demoCta: "Demo video",
   items: [

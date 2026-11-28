@@ -8,6 +8,7 @@ import Nav from "./components/Nav";
 import { LiquidFilter } from "./components/LiquidButton";
 import ScrollToTop from "./components/ScrollToTop";
 import SelectedWork from "./sections/SelectedWork";
+import Explorations from "./components/playground/Explorations";
 import FishTrail from "./components/FishTrail";
 import Hero from "./sections/Hero";
 import Intro from "./sections/Intro";
@@ -44,6 +45,11 @@ function Home() {
         <Impact />
         <LogoStrip />
         <SelectedWork />
+        {/* The self-directed work sits directly under the case studies, so
+            the homepage runs from what she was hired to do to what she makes
+            unasked. The motion reel stays on /fun only: it is a 10.8MB clip
+            and the homepage should not carry it. */}
+        <Explorations as="h2" more />
         <Testimonials />
       </main>
       <Contact />
