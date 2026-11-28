@@ -223,70 +223,65 @@ export const photoScatter = [
  * pixels that breaks the four-column grid into something hung, not aligned.
  */
 export const howIWork = {
-  label: "How I work",
-  heading: ["Ask first", "Then make it real"],
-  body: "I move from questions to prototypes, turning messy problems into products that feel clear and useful.",
+  label: "#How I work",
+  heading: ["Curious enough to ask.", "Practical enough to make."],
+  body: "I move from questions to prototypes, turning messy problems into experiences that feel clear, useful, and considered.",
   /**
-   * Four parts of one practice, not four services. They overlap on the page
-   * because they overlap in the work, and focusing one brings that part
-   * forward without the others going away. That is the whole metaphor.
+   * Four parts of one practice, not four services, and not a skills list.
+   * Each card has a few seconds to land: the heading carries the character,
+   * the line underneath gives it context, the mark reinforces the idea.
    *
-   * `tilt` is the resting rotation, `drop` the resting vertical offset (lg
-   * and up only), `paper` the surface tone. Keep the copy this short: the
-   * section has about ten seconds to land.
+   * `mark` keys into `components/about/WorkMarks`. `lean` is the resting
+   * rotation of the mark and `nudge` its resting offset, both small, both
+   * only so the four rows do not sit on one invisible ruler.
+   *
+   * Headings keep their full stops here, against the house rule, because
+   * they are written as spoken statements rather than labels.
    */
   cards: [
     {
       id: "why",
-      title: "I start with why",
+      n: "01",
+      title: "I start with why.",
       body: "I dig into people, context, and the messy bits before drawing the first screen.",
-      tilt: -4,
-      drop: 0,
+      mark: "why" as const,
+      lean: -5,
+      nudge: 0,
       paper: "bg-white",
-      sticker: "/life/sticker-why.webp",
-      stickerAlt: "Sticker of a startled cat captioned HUH!?",
-      stickerTilt: -12,
     },
     {
       id: "simple",
-      title: "I make complexity feel simple",
+      n: "02",
+      title: "I make complexity feel simple.",
       body: "I turn tangled journeys into clear flows that feel natural to use.",
-      tilt: 2,
-      drop: 34,
-      paper: "bg-mist-gray",
-      sticker: "/life/sticker-problem.png",
-      stickerAlt: "Sticker of a pleased cat giving a thumbs up",
-      stickerTilt: 8,
+      mark: "simple" as const,
+      lean: 4,
+      nudge: 10,
+      paper: "bg-paper-white",
     },
     {
       id: "details",
-      title: "I care about the details",
+      n: "03",
+      title: "I care about the details.",
       body: "Systems, hierarchy, motion, and tiny interactions make the experience feel like one product.",
-      tilt: -2,
-      drop: 12,
-      paper: "bg-solar-wash/40",
-      sticker: "/life/sticker-detail.webp",
-      stickerAlt: "Sticker of a cat in reading glasses studying a document",
-      stickerTilt: -6,
+      mark: "details" as const,
+      lean: -3,
+      nudge: 6,
+      paper: "bg-white",
     },
     {
       id: "repeat",
-      title: "I make, test, repeat",
-      body: "I prototype ideas early, learn from feedback, and keep refining until the experience clicks.",
-      tilt: 4,
-      drop: 42,
-      paper: "bg-peach-wash/35",
-      sticker: "/life/sticker-repeat.png",
-      stickerAlt: "Sticker of a cat pressing a keyboard key labelled perfect",
-      stickerTilt: 14,
+      n: "04",
+      title: "I make, test, repeat.",
+      body: "I prototype ideas early, learn from feedback, and refine until the experience clicks.",
+      mark: "repeat" as const,
+      lean: 6,
+      nudge: 14,
+      paper: "bg-paper-white",
     },
   ],
 };
 
-/**
- * The ten capabilities, in the order a hiring manager reads them:
- * thinking first, craft second, collaboration last.
- */
 export const capabilities = [
   {
     name: "Product Thinking",

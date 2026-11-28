@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   aboutPage,
   beyondScreen,
@@ -12,6 +12,20 @@ import {
 import { Container, EASE, Pill, Reveal, Stagger } from "../components/ui";
 import { Coral, Shell, Starfish, Sun } from "../components/Scrapbook";
 import { Caustics, Cue, LilyPad, WaveDivider } from "../components/Water";
+import {
+  MarkDetails,
+  MarkRepeat,
+  MarkSimple,
+  MarkWhy,
+} from "../components/about/WorkMarks";
+
+/** Kept local: a const exported from a component file breaks fast refresh. */
+const MARKS = {
+  why: MarkWhy,
+  simple: MarkSimple,
+  details: MarkDetails,
+  repeat: MarkRepeat,
+} as const;
 import { Float } from "../components/Floaties";
 import Contact from "../sections/Contact";
 import { TYPE } from "../lib/type";
@@ -183,105 +197,138 @@ function Surface() {
 
 type WorkCard = (typeof howIWork.cards)[number];
 
-function WorkCard({
-  card,
-  index,
-  focused,
-  onFocus,
-  onBlur,
-}: {
-  card: WorkCard;
-  index: number;
-  focused: number | null;
-  onFocus: () => void;
-  onBlur: () => void;
-}) {
-  const isFocused = focused === index;
-  const someoneElse = focused !== null && !isFocused;
+/**
+ * One row of "How I work": a statement on one side, its mark on the other.
+ *
+ * Rows alternate sides and vary their column split rather than repeating a
+ * 50/50, so the four read as an art-directed sequence rather than a
+ * template run four times. The alternation is `lg:` only: below that the
+ * text always leads and the mark follows, because reading order matters
+ * more than rhythm on a phone.
+ *
+ * Nothing here depends on the animation. The entrance is opacity and a
+ * small rise, and under `prefers-reduced-motion` it does not run at all;
+ * the row is laid out and legible either way.
+ */
+/**
+ * Has this element reached the viewport, decided two ways.
+ *
+ * An observer alone is not enough: `whileInView` starts at opacity 0, so an
+ * observer that never reports leaves the content permanently invisible, and
+ * that is not hypothetical. It happened on the work rail, where all three
+ * cards sat at opacity 0 and the section rendered empty.
+ *
+ * So the observer is backed by plain geometry on scroll, which cannot
+ * silently fail to fire. Whichever notices first wins, and the reveal still
+ * happens where it should rather than all at once on a timer, which was the
+ * first fix here and was worse: it played every row's entrance before the
+ * reader had scrolled anywhere near them.
+ */
+function useReached<T extends HTMLElement>(margin = 140) {
+  const ref = useRef<T>(null);
+  const [reached, setReached] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reached) return;
+
+    // No lower bound: a row that has already gone past the top of the
+    // screen counts as reached. Requiring it to still be on screen meant a
+    // fast scroll, an anchor jump or find-in-page could skip a row entirely
+    // and leave it sitting at opacity 0 behind the reader.
+    const near = () =>
+      el.getBoundingClientRect().top < window.innerHeight - margin;
+    const check = () => {
+      if (near()) setReached(true);
+    };
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting || near()) setReached(true);
+      },
+      { rootMargin: `0px 0px -${margin}px 0px` },
+    );
+    io.observe(el);
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    // Deferred so the first measurement is not a synchronous setState in
+    // the effect body, which starts a second render for nothing.
+    const t = window.setTimeout(check, 0);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      window.clearTimeout(t);
+    };
+  }, [reached, margin]);
+
+  return [ref, reached] as const;
+}
+
+function WorkRow({ card, index }: { card: WorkCard; index: number }) {
+  const reduced = useReducedMotion();
+  const [ref, reached] = useReached<HTMLElement>();
+  const show = reduced || reached;
+  const flip = index % 2 === 1;
+  const Mark = MARKS[card.mark];
+  // Four splits, none of them half and half.
+  const split = ["lg:grid-cols-[1.15fr_1fr]", "lg:grid-cols-[1fr_1.25fr]", "lg:grid-cols-[1.3fr_1fr]", "lg:grid-cols-[1fr_1.1fr]"][index];
+
+  const shown = { opacity: 1, y: 0 };
 
   return (
     <motion.article
-      // Reveal: rises and rotates into its resting angle, one after another.
-      initial={{ opacity: 0, y: 34, rotate: 0 }}
-      whileInView={{ opacity: 1, y: 0, rotate: card.tilt }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.75, ease: EASE, delay: index * 0.11 }}
-      className="relative w-[86vw] max-w-[330px] shrink-0 lg:w-[270px] xl:w-[300px]"
-      style={{ zIndex: isFocused ? 50 : index }}
+      ref={ref}
+      initial={reduced ? shown : { opacity: 0, y: 26 }}
+      animate={show ? shown : { opacity: 0, y: 26 }}
+      transition={{ duration: 0.7, ease: EASE }}
+      className="border-ink/[0.08] group border-t py-12 first:border-t-0 md:py-16"
     >
-      <motion.div
-        onHoverStart={onFocus}
-        onHoverEnd={onBlur}
-        onTapStart={onFocus}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        tabIndex={0}
-        animate={{
-          // picked up: straightens, lifts, comes forward
-          y: isFocused ? -20 : 0,
-          scale: isFocused ? 1.035 : someoneElse ? 0.975 : 1,
-          rotate: isFocused ? card.tilt * 0.15 : card.tilt,
-          // neighbours lean away from whatever is being read, which is what
-          // opens the overlap up rather than hiding it
-          x: someoneElse ? (index < (focused ?? 0) ? -26 : 26) : 0,
-          opacity: someoneElse ? 0.72 : 1,
-        }}
-        transition={{ duration: 0.45, ease: EASE }}
-        // Three paddings here are load-bearing, all set by measurement.
-        // The sticker is 92/104px tall and hangs 56px above the card.
-        // Rotation matters more than it looks: a tilted 104px image has a
-        // ~130px bounding box, so ~74px still lands INSIDE the card.
-        //   `pt-20`  clears that at the top of this card.
-        //   `pb-32`  clears the NEXT card's sticker on mobile, where the
-        //            cards also overlap by 24px. Rotation costs ~23px more:
-        //            a tilted card's text bounding box sits lower than the
-        //            flat padding implies, which is why this looks oversized
-        //            on paper and is only just enough.
-        //   `lg:pr-12` the next card overlaps by 40px across on desktop,
-        //            so text has to stop short of that strip.
-        className={`rounded-cards-sm border-ink/[0.08] block h-full cursor-pointer border px-7 pt-20 pb-32 outline-none transition-colors duration-500 focus-visible:border-iris-blue lg:pr-12 lg:pb-8 ${
-          card.paper
-        } ${isFocused ? "border-ink/25" : ""}`}
-      >
-        {/* Sticker, perched on the top-left corner.
-            These are real cut-outs now (transparent PNG / WebP), so the old
-            `mix-blend-multiply` die-cutting hack is gone — it would only
-            darken the artwork against the tinted papers. */}
-        <motion.span
-          animate={{
-            rotate: isFocused ? card.stickerTilt * 0.4 : card.stickerTilt,
-            y: isFocused ? -6 : 0,
-            scale: isFocused ? 1.06 : 1,
-          }}
-          transition={{ duration: 0.45, ease: EASE }}
-          // Constrained by HEIGHT, not width: the four images have different
-          // aspect ratios, so sizing by width let the taller ones hang lower
-          // and clip their own card's heading. A fixed height makes all four
-          // intrude by the same amount, which is what the paddings are tuned
-          // against.
-          className="absolute -top-14 -left-2 block"
+      <div className={`grid items-center gap-10 md:gap-14 ${split}`}>
+        <motion.div
+          initial={reduced ? shown : { opacity: 0, y: 18 }}
+          animate={show ? shown : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
+          className={flip ? "lg:order-2" : ""}
         >
-          <img
-            src={card.sticker}
-            alt={card.stickerAlt}
-            loading="lazy"
-            className="h-[92px] w-auto md:h-[104px]"
-          />
-        </motion.span>
+          <span className="font-geist text-caption text-fog tracking-[0.11em]">
+            {card.n}
+          </span>
+          <h3 className={`${TYPE.h2} mt-4 max-w-[18ch]`}>{card.title}</h3>
+          <p className={`${TYPE.body} mt-5 max-w-[46ch]`}>{card.body}</p>
+        </motion.div>
 
-        <h3 className={TYPE.h3}>
-          {card.title}
-        </h3>
-
-        <p className="font-geist text-body-sm text-graphite mt-4">{card.body}</p>
-      </motion.div>
+        {/* The mark sits on its own paper, tilted a few degrees and nudged
+            off the row's centre line, so it reads as something placed there
+            rather than an icon slotted into a cell. */}
+        <motion.div
+          initial={reduced ? shown : { opacity: 0, y: 18 }}
+          animate={show ? shown : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.16 }}
+          className={`flex justify-center ${flip ? "lg:order-1 lg:justify-start" : "lg:justify-end"}`}
+          style={{ marginTop: card.nudge }}
+        >
+          <div
+            className={`rounded-cards border-ink/[0.06] flex aspect-square w-full max-w-[260px] items-center justify-center border p-8 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${card.paper}`}
+            style={{ rotate: `${card.lean}deg` }}
+          >
+            {/* Straightens a little when the row is pointed at. */}
+            <div
+              className="transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06]"
+              style={{ rotate: `${-card.lean * 0.6}deg` }}
+            >
+              <Mark />
+            </div>
+          </div>
+        </motion.div>
+      </div>
     </motion.article>
   );
 }
 
 function HowIWork() {
   const { label, heading, body, cards } = howIWork;
-  const [focused, setFocused] = useState<number | null>(null);
 
   return (
     <section className="bg-mist-gray relative overflow-hidden pt-16 md:pt-28">
@@ -302,39 +349,10 @@ function HowIWork() {
           </Reveal>
         </div>
 
-        {/* The pile. Overlap is negative margin on the flow axis — vertical
-            on mobile, horizontal from md — so focusing a card only ever
-            moves transforms, never the layout. */}
-      </Container>
-
-      {/* The pile sits outside `Container` so it can use more width than the
-          1200px text measure — four cards side by side need the room, and
-          the composition is the hero of this section. Goes horizontal at lg,
-          not md: a tablet can't fit four cards even at maximum overlap, so
-          below that they stack and overlap vertically instead. */}
-      <Container className="lg:max-w-none lg:px-8">
-        <div
-          className="mt-24 flex flex-col items-center md:mt-28 lg:flex-row lg:items-start lg:justify-center"
-          onMouseLeave={() => setFocused(null)}
-        >
+        {/* The rows, well clear of the introduction above them. */}
+        <div className="mt-16 md:mt-20">
           {cards.map((c, i) => (
-            <div
-              key={c.id}
-              style={{ "--drop": `${c.drop}px` } as React.CSSProperties}
-              className={
-                i === 0
-                  ? "lg:mt-[var(--drop)]"
-                  : "-mt-6 lg:mt-[var(--drop)] lg:-ml-10"
-              }
-            >
-              <WorkCard
-                card={c}
-                index={i}
-                focused={focused}
-                onFocus={() => setFocused(i)}
-                onBlur={() => setFocused(null)}
-              />
-            </div>
+            <WorkRow key={c.id} card={c} index={i} />
           ))}
         </div>
       </Container>
