@@ -372,64 +372,75 @@ export const beyondScreen = [
   },
 ];
 
-/** Selected work cards — copy and imagery pulled from the Framer portfolio. */
-/** The heading beside the work rail, finished by whichever card you are on. */
+/**
+ * The introduction to the stacked work section.
+ *
+ * Deliberately short. The cards are the section; a long preamble would eat
+ * the first screen before a single project appeared. Two lines and one
+ * supporting sentence, in the same voice as the Fun statement without
+ * borrowing its wording: the two sections sit one above the other on the
+ * homepage, so an echo would read as a copy-paste rather than a rhyme.
+ */
 export const workStatement = {
-  before: "Work I shipped, designed for",
-  resting: "the next step",
-  lead: "Edtech, car care and exam prep. Different industries, same job: making the next step obvious.",
+  label: "#Selected work",
+  heading: ["Products people use,", "built one decision at a time"],
+  lead: "Car care, exam prep, property and edtech. Different users, same job: making the next step obvious.",
 };
 
 export const workIndex = {
   eyebrow: "Case studies",
   title: "Work",
   subhead:
-    "Three products across edtech, car care and exam prep. Different users, same job: making the next step obvious.",
+    "Four products across car care, edtech and property. Different users, same job: making the next step obvious.",
   cta: "Read case study",
 };
 
 /**
- * The three studies, newest first.
+ * The four cards in the stacked work section, in the order they are met.
  *
- * `study: false` means there is no case-study page written yet, so the card
- * shows the work without a button that would lead nowhere.
+ * Clean4Wheels opens because it is the fullest piece of work; NioPractice
+ * closes because it ends on a measured outcome and a case study to open.
+ * Intelgrader and the Housing concept sit between them, which is also where
+ * their CTAs are least missed: Intelgrader has no study page written yet.
  *
- * `shots` feed the shared bento: a hero and up to two supporting frames.
- * Intelgrader has only its landing export so far, so its hero takes the
- * whole block rather than sitting above an empty row.
+ * Fields, and which of them the stack actually leans on:
+ *
+ *  - `headline` is the card's one strong line. It carries the interesting
+ *    part of the project, not its description. `title` is kept beneath it
+ *    for the work index and the case-study header, which still use it.
+ *  - `blurb` is two or three sentences, no more. The visual does the rest.
+ *  - `figure` picks the composition for the visual half, so four cards on
+ *    one layout system still look like four different projects: `bento` is
+ *    a hero over two supporting frames, `solo` is one full-height export,
+ *    `screens` is a row of phones.
+ *  - `study: false` means there is no case-study page yet, so the card shows
+ *    the work without a button that leads nowhere.
+ *
+ * Every number here already appears in the case studies or the CV. Nothing
+ * in this file is estimated.
  */
 export const selectedWork = [
   {
     index: "01",
-    slug: "intelgrader",
-    /** The one thing this project was really about, and why. */
-    keyword: "clarity",
-    detail:
-      "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
-    meta: "Intelgrader",
-    title: "Redesigning Intelgrader, one paper at a time",
-    impact:
-      "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
-    tags: ["EdTech", "Landing page", "Design system"],
-    study: false,
-    hero: "/work/intelgrader.webp",
-    heroAlt: "The Intelgrader landing page",
-    shots: [] as { src: string; alt: string }[],
-  },
-  {
-    index: "02",
     slug: "clean4wheels",
+    category: "Booking platform",
     /** The one thing this project was really about, and why. */
     keyword: "trust",
     detail:
       "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
+    headline: "Nine steps to five, without losing the trust built in between",
+    blurb:
+      "You hand over a key and then hear nothing until the car comes back. I rebuilt the booking flow around that silence, then gave the valet and the manager the same view the customer reads from, so one job tells one story end to end.",
+    role: "UX Designer, Clean4Wheels",
+    year: "2025",
     title:
       "Transformed car care into a seamless multi-panel digital ecosystem to boost efficiency",
     impact:
       "Reduced booking complexity by 28% through a simplified, trust-driven booking experience, and cut manual operations by 70% while increasing service transparency with end-to-end verification.",
     tags: ["Automotive services", "Multi-panel platform", "Design system"],
     study: true,
+    figure: "bento" as const,
     hero: "/work/clean4wheels.webp",
     heroAlt: "Clean4Wheels across customer, valet and manager screens",
     shots: [
@@ -438,19 +449,90 @@ export const selectedWork = [
     ],
   },
   {
+    index: "02",
+    slug: "intelgrader",
+    category: "EdTech · Marketing site",
+    /** The one thing this project was really about, and why. */
+    keyword: "clarity",
+    detail:
+      "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
+    meta: "Intelgrader",
+    headline: "One answer sheet, followed all the way to a parent's phone",
+    blurb:
+      "Eight disconnected pages asked a visitor to assemble the product in their head. I made the site follow a single answer sheet instead, from the teacher who marks it to the student, the school and a parent's phone, and shipped it as a working eight-page demo with a design system behind it.",
+    role: "Product design, system and handoff",
+    year: "",
+    title: "Redesigning Intelgrader, one paper at a time",
+    impact:
+      "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
+    tags: ["EdTech", "Landing page", "Design system"],
+    study: false,
+    figure: "solo" as const,
+    hero: "/work/intelgrader.webp",
+    heroAlt: "The Intelgrader landing page",
+    shots: [] as { src: string; alt: string }[],
+  },
+  {
     index: "03",
+    slug: "housing",
+    category: "Property · Self-directed",
+    /** The one thing this project was really about, and why. */
+    keyword: "safety",
+    detail:
+      "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
+    meta: "Housing.com",
+    headline: "Asking about a flat should not cost you your phone number",
+    blurb:
+      "Renters were handing a number to a stranger to ask one question, then getting called at work. Over two days I reworked discovery and the in-app chat so the conversation carries the trust, and the property details arrive before the contact does.",
+    role: "Self-directed concept, two days",
+    year: "",
+    title:
+      "Revamping key UI flows to elevate user engagement with an in-app chat experience",
+    impact:
+      "The redesigned flow improves discoverability, builds trust, and makes property communication feel more intuitive and human.",
+    tags: ["UX design", "Mobile interface design", "Trust"],
+    study: true,
+    figure: "screens" as const,
+    hero: "/work/housing.webp",
+    heroAlt: "The redesigned Housing Chats screens",
+    shots: [
+      { src: "/work/housing-chats/old-ui.webp", alt: "The original contact flow" },
+      { src: "/work/housing-chats/new-ui.webp", alt: "The redesigned flow" },
+    ],
+    /**
+     * The phone exports, for the stacked card only.
+     *
+     * Kept apart from `hero`/`shots` because those feed the work index,
+     * where a 320x712 phone dropped into a landscape tile crops down to a
+     * sliver of its own status bar.
+     */
+    screens: [
+      { src: "/work/housing-chats/after-1.webp", alt: "Redesigned property search entry point" },
+      { src: "/work/housing-chats/after-3.webp", alt: "In-app chat with expressive replies" },
+      { src: "/work/housing-chats/after-2.webp", alt: "Property details visible before contact" },
+    ],
+  },
+  {
+    index: "04",
     slug: "niopractice",
+    category: "EdTech · Exam prep",
     /** The one thing this project was really about, and why. */
     keyword: "focus",
     detail:
       "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
+    headline: "Students were quitting before they reached question one",
+    blurb:
+      "Building a practice test took more decisions than sitting one. I rebuilt subject selection and shortened the creation flow, so a student arrives at the first question while they still want to answer it.",
+    role: "UI Design Intern, NioPractice",
+    year: "2024/25",
     title:
       "Designed test prep experience to make student-centric practice more engaging",
     impact:
       "Improved subject selection for custom tests, cutting drop-offs by 35%, and shortened the test creation flow so fewer students abandoned it before the first question.",
     tags: ["EdTech", "Test preparation", "Information architecture"],
     study: true,
+    figure: "bento" as const,
     hero: "/work/nio.webp",
     heroAlt: "NioPractice across its practice and test screens",
     shots: [

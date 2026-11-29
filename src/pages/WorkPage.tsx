@@ -138,8 +138,8 @@ export default function WorkPage() {
             >
               <h1 className={TYPE.h1}>Selected work</h1>
               <p className={`${TYPE.lead} mt-4`}>
-                Edtech, car care and exam prep. Different industries, same job:
-                making the next step obvious.
+                Car care, exam prep, property and edtech. Different users, same
+                job: making the next step obvious.
               </p>
             </motion.div>
 
