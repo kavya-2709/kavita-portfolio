@@ -405,14 +405,31 @@ export const workIndex = {
  * Clean4Wheels opens because it is the fullest piece of work; NioPractice
  * closes because it ends on a measured outcome.
  *
+ * The copy follows the two case-study skills Kavita supplied, and three of
+ * their rules changed this file:
+ *
+ *  - **Lead with the outcome, not the brief.** A headline that states the
+ *    problem leaves the reader to do the arithmetic. One that states what
+ *    changed, with the figure in it, does not.
+ *  - **First person, active verbs.** The previous draft had drifted into
+ *    the passive ("subject selection was rebuilt"), which quietly removes
+ *    her from her own work.
+ *  - **No source, no claim.** Every figure traces to a written case study
+ *    or the CV. Nothing is borrowed from a product's own marketing: the
+ *    Intelgrader landing page advertises "2,000+ teachers", which is the
+ *    client's claim about their product rather than a result of this work,
+ *    so it is not here.
+ *
  * Fields, and which of them the stack leans on:
  *
  *  - `headline` is the card's one strong line, and the only line doing any
  *    persuading. `title` is kept under it for the work index and the
  *    case-study header, which still use the longer form.
- *  - `blurb` is **two sentences at most**: what the problem was, then what
- *    changed. The first draft ran to four or five and buried the point. A
- *    card is a reason to open the study, not a summary of it.
+ *  - `blurb` is **two sentences**: the problem as a person met it, then
+ *    what she did about it.
+ *  - `metrics` are the one or two figures worth reading at a glance. Where
+ *    a project has no outcome number, they state scope instead and the
+ *    label says so rather than dressing scope up as impact.
  *  - `cover` is the project's existing cover image. One per card, shown
  *    large. The small supporting thumbnails that used to sit under it made
  *    the cards busy and showed nothing at that size; `shots` still feeds
@@ -431,9 +448,14 @@ export const selectedWork = [
     detail:
       "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
-    headline: "Nine booking steps, cut to five",
+    headline: "I cut a nine-step booking down to five",
     blurb:
-      "You hand over a key and hear nothing until the car comes back. The customer, the valet and the manager now read the same job off the same screen: booking complexity down 28%, manual coordination down 70%.",
+      "You hand over a key and then hear nothing until the car comes back. I rebuilt the booking around that silence and put the customer, the valet and the manager on one shared view of the same job.",
+    /** Both figures are from the Clean4Wheels case study. */
+    metrics: [
+      { value: "28%", label: "Less booking complexity" },
+      { value: "70%", label: "Less manual coordination" },
+    ],
     role: "UX Designer, Clean4Wheels",
     year: "2025",
     title:
@@ -460,9 +482,18 @@ export const selectedWork = [
     detail:
       "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
     meta: "Intelgrader",
-    headline: "Eight pages that finally tell one story",
+    headline: "I made eight scattered pages tell one story",
     blurb:
-      "The old site asked a visitor to assemble the product in their head. It now follows a single answer sheet from the teacher who marks it to the student, the school, and a parent's phone.",
+      "The old site asked a visitor to assemble the product in their head. I rebuilt it to follow a single answer sheet, from the teacher who marks it to the student, the school, and a parent's phone.",
+    /**
+     * Scope, not impact, and the labels say so. This one shipped as a demo
+     * and has no measured outcome yet; inventing one to make the card rhyme
+     * with the others is the single thing that would undo the section.
+     */
+    metrics: [
+      { value: "8", label: "Pages, shipped as a working demo" },
+      { value: "1", label: "Design system, documented for handoff" },
+    ],
     role: "Product design, system and handoff",
     year: "",
     title: "Redesigning Intelgrader, one paper at a time",
@@ -491,10 +522,14 @@ export const selectedWork = [
     detail:
       "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
     meta: "Housing.com",
-    headline: "Ask about a flat without handing over your number",
+    headline: "I took the phone number out of asking about a flat",
     blurb:
-      "Renters gave a stranger their number to ask one question, then got called at work. The details now arrive before the contact does, and the conversation stays in the app.",
-    role: "Self-directed concept, two days",
+      "Renters gave a stranger their number to ask one question, then got called at work for weeks. In two days I reworked discovery and the in-app chat so the property details arrive before the contact does.",
+    /** A self-directed concept, so the figures are scope and say so. */
+    metrics: [
+      { value: "2 days", label: "Self-directed concept, start to finish" },
+    ],
+    role: "Self-directed concept",
     year: "",
     title:
       "Revamping key UI flows to elevate user engagement with an in-app chat experience",
@@ -520,9 +555,14 @@ export const selectedWork = [
     detail:
       "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
-    headline: "Students were quitting before question one",
+    headline: "I cut drop-offs before question one by 35%",
     blurb:
-      "Building a practice test took more decisions than sitting one. Subject selection and test creation were rebuilt around fewer of them: drop-offs down 35%, completion up 28%.",
+      "Building a practice test took more decisions than sitting one. I rebuilt subject selection and shortened test creation, so a student reaches the first question while they still want to answer it.",
+    /** Drop-offs from the NioPractice study; completion from the CV. */
+    metrics: [
+      { value: "35%", label: "Fewer drop-offs before the first question" },
+      { value: "28%", label: "More tests completed" },
+    ],
     role: "UI Design Intern, NioPractice",
     year: "2024/25",
     title:
