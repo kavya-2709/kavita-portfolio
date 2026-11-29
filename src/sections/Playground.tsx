@@ -67,6 +67,21 @@ export default function Playground() {
 /** The gap between clips once there is more than one. */
 const GAP = 28;
 
+/**
+ * The strip's shared height, by breakpoint. Panels take their width from
+ * it and from their own ratio, so nothing is cropped and nothing is boxed.
+ */
+const STRIP_H = "h-[180px] sm:h-[260px] lg:h-[380px]";
+
+/** The same numbers, for working out how wide a run comes out. */
+const stripHeight = (w: number) => (w >= 1024 ? 380 : w >= 640 ? 260 : 180);
+
+/** A clip's `aspect` as a number, for the same sum. */
+const ratio = (clip: (typeof p.clips)[number]) => {
+  const [w, h] = clip.aspect.split("/").map((n) => parseFloat(n));
+  return h ? w / h : 16 / 9;
+};
+
 function MotionStrip() {
   const ref = useRef<HTMLDivElement>(null);
   const load = useNearViewport(ref);
@@ -76,20 +91,18 @@ function MotionStrip() {
    * How many times the list repeats inside one run.
    *
    * A run has to be wider than the window or the loop shows bare page
-   * before it comes round. Because a clip is a full-width panel, two clips
-   * already overrun almost any window, so this is nearly always 1 and the
-   * strip shows each clip once per cycle.
+   * before it comes round. Measured from the clips' own widths at the
+   * strip's height, since they are no longer all the same shape. With five
+   * clips this is 1 on any screen, and every extra repeat would be another
+   * heavy clip decoding for nobody.
    */
   const [repeats, setRepeats] = useState(1);
   useEffect(() => {
     if (single) return;
     const fit = () => {
-      const panel = Math.min(window.innerWidth, 1120);
-      // No safety margin on top: a run of full-width panels passes the
-      // window almost immediately, and every extra panel here is another
-      // heavy clip decoding for nobody.
-      const need = Math.ceil(window.innerWidth / (panel + GAP));
-      setRepeats(Math.max(1, Math.ceil(need / p.clips.length)));
+      const h = stripHeight(window.innerWidth);
+      const runWidth = p.clips.reduce((sum, c) => sum + h * ratio(c) + GAP, 0);
+      setRepeats(Math.max(1, Math.ceil(window.innerWidth / runWidth)));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -100,8 +113,12 @@ function MotionStrip() {
   // is what it did before any of this. There is nothing to scroll past.
   if (single) {
     return (
-      <div ref={ref} className="relative mt-12 md:mt-16">
-        <Clip clip={p.clips[0]} load={load} />
+      <div
+        ref={ref}
+        className="relative mt-12 md:mt-16"
+        style={{ aspectRatio: p.clips[0].aspect }}
+      >
+        <Clip clip={p.clips[0]} load={load} feather />
       </div>
     );
   }
@@ -113,7 +130,7 @@ function MotionStrip() {
       ref={ref}
       // `group` so hovering anywhere holds the strip still, which is the
       // only way to watch a clip properly while it is moving.
-      className="group relative mt-12 overflow-hidden md:mt-16"
+      className={`group relative mt-12 overflow-hidden md:mt-16 ${STRIP_H}`}
     >
       {/*
         The ordinary CSS loop, the site's third use of it after the
@@ -126,7 +143,7 @@ function MotionStrip() {
         mid-clip and jump once a cycle.
       */}
       <div
-        className="animate-marquee flex w-max group-hover:[animation-play-state:paused]"
+        className="animate-marquee flex h-full w-max group-hover:[animation-play-state:paused]"
         style={{ animationDuration: `${run.length * 14}s` }}
       >
         <Run clips={run} load={load} repeated={repeats > 1} />
@@ -161,13 +178,17 @@ function Run({
   return (
     <div
       aria-hidden={hidden || undefined}
-      className="flex shrink-0"
+      className="flex h-full shrink-0"
       style={{ gap: GAP, paddingRight: GAP }}
     >
       {clips.map((clip, i) => (
+        // Full height, and whatever width that clip's own ratio asks for.
+        // Nothing is cropped to a common frame and nothing is letterboxed
+        // inside one: a portrait clip is simply a narrow panel.
         <div
           key={`${clip.src}-${i}`}
-          className="w-[92vw] max-w-[1120px] shrink-0"
+          className="h-full shrink-0"
+          style={{ aspectRatio: clip.aspect }}
         >
           <Clip
             clip={clip}
@@ -184,9 +205,12 @@ function Clip({
   clip,
   load,
   offset = 0,
+  feather = false,
 }: {
   clip: (typeof p.clips)[number];
   load: boolean;
+  /** Fades the clip's own edges into the page. The lone rail only. */
+  feather?: boolean;
   /**
    * Where in the clip this copy starts, as a fraction of its duration.
    *
@@ -199,7 +223,7 @@ function Clip({
   const video = useRef<HTMLVideoElement>(null);
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <video
         ref={video}
         onLoadedMetadata={() => {
@@ -216,27 +240,37 @@ function Clip({
         playsInline
         preload="none"
         aria-label={clip.label}
-        className="block aspect-video w-full object-cover"
+        // `contain`, not `cover`. The box is already the clip's own ratio,
+        // so the two agree; `contain` is the guard that a clip whose file
+        // is swapped for a differently shaped one gets fitted rather than
+        // silently cropped.
+        className="block h-full w-full object-contain"
       />
 
-      {/* Feathered into the page on all four edges, so the clip has no seam.
-          Pointer-events off, or the fades would swallow clicks on the video. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-white to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-t from-white to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-white to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-[8%] bg-gradient-to-l from-white to-transparent"
-      />
+      {feather ? (
+        <>
+          {/* Only on the lone full-width rail. Feathering every panel in a
+              strip fades the edge of each card, which reads as a render
+              fault rather than as the clip sitting on the page.
+              Pointer-events off, or the fades would swallow hover. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-white to-transparent"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-t from-white to-transparent"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-white to-transparent"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-[8%] bg-gradient-to-l from-white to-transparent"
+          />
+        </>
+      ) : null}
     </div>
   );
 }
