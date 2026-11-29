@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { selectedWork, workStatement } from "../lib/content";
 import { Container } from "../components/ui";
@@ -6,52 +6,44 @@ import { TYPE } from "../lib/type";
 import { LiquidButton } from "../components/LiquidButton";
 import { ArrowUpRightIcon } from "../components/icons";
 import { themeFor } from "../lib/surfaces";
-import BentoMedia from "../components/BentoMedia";
 
 /**
  * Selected work, as a stack of sheets laid one over another.
  *
- * Each project is a full editorial card that holds the screen on its own for
- * a beat, and the next one rises over it as you keep scrolling. Four cards,
- * met one at a time, in one continuous vertical scroll. No carousel, no
- * horizontal rail, no hijacked wheel.
+ * Each project holds the screen on its own long enough to be read and
+ * clicked, and the next one then rises over it. Four cards, met one at a
+ * time, on ordinary vertical scroll. No carousel, no rail, no hijacked
+ * wheel.
  *
- * How the stacking is built, and why this way:
+ * How it is built, and why this way:
  *
- *  - **The stack is CSS `position: sticky`, nothing else.** The four cards
- *    are siblings of one container and each sticks a few pixels lower than
- *    the one before it. If every script on the page failed, the section
- *    would still be four readable cards that stack correctly.
+ *  - **The stack is CSS `position: sticky`, nothing else.** The cards are
+ *    siblings of one container and each sticks a few pixels lower than the
+ *    one before it. If every script on the page failed, the section would
+ *    still be four readable cards that stack correctly.
  *
  *    This only works because they share one containing block. Sticky is
  *    confined to its own parent, so the obvious structure of one wrapper
  *    per card gives each card a sticky range of zero and the whole stack
  *    scrolls away like an ordinary list. Measured, not assumed: the first
- *    build did exactly that, and the cards' tops ran to -187, -487, -786
- *    where they should have been pinned at 112.
+ *    build did exactly that, with card tops at -187, -487 and -786 where
+ *    they should have been pinned at 112.
  *
- *  - **Each card sticks ten pixels lower than the last**, so the top edges
- *    of the cards already laid down stay visible as thin strips above the
- *    live card. Without the step, each card would land exactly on the last
- *    and the stack would read as one card changing its contents.
+ *  - **There is a deliberate gap between the cards in the flow.** That gap
+ *    is what gives each project its moment. Without it the next card was
+ *    already climbing over the live one as it landed, and because a card
+ *    covers from the bottom up, the first thing it took was the CTA.
  *
- *  - **The receding is a transform and nothing else depends on it.** A card
- *    being covered scales down towards its own top edge, so its strip
- *    narrows and the stack reads as sheets seen edge-on. Where that cannot
- *    run, every card sits at full size, still stuck, still layered, still
- *    covered in the right order. This is the rule the old work rail broke:
- *    nothing whose visibility matters may hang off an animation that can
- *    fail to run.
+ *  - **The receding is a transform and nothing depends on it.** A card
+ *    being covered scales down towards its own top edge, so the strip of
+ *    it left showing narrows and the stack reads as sheets seen edge-on.
+ *    Where that cannot run, every card sits at full size, still stuck,
+ *    still layered, still covered in the right order.
  *
- *  - **Below `lg` the sticking is dropped entirely**, not shrunk. A card
- *    tall enough to read on a phone is taller than the phone, and a sticky
- *    element taller than the viewport pins its top and hides its bottom,
- *    which is where the CTA lives. On a narrow screen the cards are four
- *    cards in sequence, with the same content in the same order.
- *
- * The cards share one layout system and differ inside it: the side the
- * visual sits on alternates, and `figure` picks the composition of the
- * visual itself, so four projects do not arrive on the same template.
+ *  - **Below `lg` the sticking is dropped**, not shrunk. A card tall enough
+ *    to read on a phone is taller than the phone, and a sticky element
+ *    taller than the viewport pins its top and hides its bottom, which is
+ *    where the CTA lives.
  */
 
 /** Where the first card comes to rest, clear of the fixed nav. */
@@ -61,85 +53,30 @@ const STEP = 10;
 /** How far a covered card shrinks. Small on purpose. */
 const RECEDE = 0.93;
 
-type Item = (typeof selectedWork)[number];
-
-/** The geometry the recede needs, or null until the stack has been measured. */
-type Metrics = { top: number; cardHeight: number; stacking: boolean };
-
 export default function SelectedWork() {
-  const stackRef = useRef<HTMLDivElement>(null);
-  const [metrics, setMetrics] = useState<Metrics | null>(null);
-  const { scrollY } = useScroll();
-
   /**
-   * Where each card lands, derived rather than read back.
+   * Every card's element, so each one can watch the card that covers it.
    *
-   * The cards are sticky, so their own rects stop reporting the truth the
-   * moment one lands. The container never moves relative to the document,
-   * and at `lg` the cards are flush siblings of equal height, so the whole
-   * stack follows from the container's offset and one card height.
+   * The recede used to be keyed to numbers measured once: where the stack
+   * sits in the document, and how tall a card is. Both go stale the moment
+   * anything above the section changes height, and everything above it is
+   * lazy-loaded imagery. The symptom was the quietest kind: the stacking,
+   * which is CSS, stayed perfect while the transform sat pinned at one end
+   * of its range for the whole section.
+   *
+   * Reading the covering card's live position instead needs no stored
+   * geometry and cannot drift. It costs one `getBoundingClientRect` per
+   * card per frame, and they are reads with no writes between them, so
+   * they resolve against a single layout.
    */
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = stackRef.current;
-      const card = el?.querySelector("article");
-      if (!el || !card) return;
-      const next = {
-        top: el.getBoundingClientRect().top + window.scrollY,
-        // `offsetHeight`, not a rect: a rect reports the *scaled* height, so
-        // re-measuring after a card had already receded would feed the
-        // recede its own output and the stack would drift out of step.
-        cardHeight: (card as HTMLElement).offsetHeight,
-        // Matches the `lg:` breakpoint the sticky classes key off. Below it
-        // the cards are a plain list and nothing should be transformed.
-        stacking: window.matchMedia("(min-width: 1024px)").matches,
-      };
-      // Guarded, because the observer below fires on every layout change
-      // and a fresh object each time would re-render the whole stack.
-      setMetrics((prev) =>
-        prev &&
-        prev.top === next.top &&
-        prev.cardHeight === next.cardHeight &&
-        prev.stacking === next.stacking
-          ? prev
-          : next,
-      );
-    };
-    measure();
-
-    /**
-     * Re-measured whenever the page's height changes, not just on resize.
-     *
-     * Everything above this section is lazy-loaded imagery, so the stack's
-     * document offset at mount is hundreds of pixels off where it ends up.
-     * A single measurement left the recede keyed to a position the cards
-     * never occupy, and the transform sat at 0.99999 for the whole section
-     * while the stacking itself, which is CSS, looked perfect. That is the
-     * failure this guards: the effect silently not running, with nothing
-     * broken enough to notice.
-     */
-    let frame = 0;
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    const ro = new ResizeObserver(schedule);
-    ro.observe(document.body);
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   return (
     <section id="work" className="relative py-14 md:py-20">
       <Container>
         {/* Short on purpose. The cards are the section. */}
         <div className="max-w-2xl">
-          <p className={`${TYPE.small} text-fog`}>{workStatement.label}</p>
-          <h2 className={`${TYPE.h2} mt-4`}>
+          <h2 className={TYPE.h2}>
             {workStatement.heading[0]}
             <br />
             {workStatement.heading[1]}
@@ -147,19 +84,21 @@ export default function SelectedWork() {
           <p className={`${TYPE.body} mt-5`}>{workStatement.lead}</p>
         </div>
 
-        <div ref={stackRef} className="relative mt-12 md:mt-16">
+        <div className="relative mt-12 md:mt-16">
           {selectedWork.map((item, i) => (
             <StackCard
               key={item.slug}
               item={item}
               index={i}
               last={i === selectedWork.length - 1}
-              metrics={metrics}
-              scrollY={scrollY}
+              register={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              next={() => cardRefs.current[i + 1] ?? null}
             />
           ))}
           {/* Keeps the container taller than the last card so it can stay
-              stuck for a beat instead of leaving the moment it arrives. */}
+              stuck for a beat instead of leaving as soon as it arrives. */}
           <div aria-hidden className="hidden lg:block lg:h-[24vh]" />
         </div>
       </Container>
@@ -171,50 +110,67 @@ function StackCard({
   item,
   index,
   last,
-  metrics,
-  scrollY,
+  register,
+  next,
 }: {
-  item: Item;
+  item: (typeof selectedWork)[number];
   index: number;
   last: boolean;
-  metrics: Metrics | null;
-  scrollY: ReturnType<typeof useScroll>["scrollY"];
+  register: (el: HTMLElement | null) => void;
+  next: () => HTMLElement | null;
 }) {
   const reduced = useReducedMotion();
+  const self = useRef<HTMLElement | null>(null);
+  const { scrollY } = useScroll();
 
   /**
-   * The scroll positions at which this card lands and at which the next one
-   * lands on top of it. Equal values would make the transform a divide by
-   * zero, so an unmeasured stack falls back to a range that never moves.
+   * How far the next card has come over this one, 0 to 1.
+   *
+   * Expressed entirely in live viewport coordinates: the covering card's
+   * top edge travels from this card's bottom edge to its own resting
+   * place, and that journey is exactly the overlap. Nothing before it
+   * counts, which is what keeps a card at full size while it is still the
+   * only thing on screen.
    */
-  const pitch = metrics ? metrics.cardHeight - STEP : 0;
-  const landed = metrics ? metrics.top + index * metrics.cardHeight - TOP - index * STEP : 0;
-  const covered = landed + (pitch || 1);
+  const scale = useTransform(scrollY, () => {
+    const el = self.current;
+    const cover = next();
+    // The last card is never covered; shrinking it would read as the
+    // section deflating rather than as a sheet going under.
+    if (!el || !cover || last || reduced) return 1;
+    // Matches the `lg:` breakpoint the sticky classes key off. Below it
+    // the cards are a plain list and nothing should be transformed.
+    if (window.innerWidth < 1024) return 1;
 
-  const scale = useTransform(scrollY, [landed, covered], [1, RECEDE], {
-    clamp: true,
+    const from = TOP + el.offsetHeight;
+    const to = TOP + (index + 1) * STEP;
+    const t = (from - cover.getBoundingClientRect().top) / (from - to);
+    return 1 - Math.min(Math.max(t, 0), 1) * (1 - RECEDE);
   });
-
-  // The last card is never covered, so shrinking it would read as the
-  // section deflating rather than as a sheet going under.
-  const animate = !!metrics && metrics.stacking && !reduced && !last;
 
   const flip = index % 2 === 1;
   const theme = themeFor(item.slug);
 
   return (
     <div
-      className="mb-6 lg:sticky lg:mb-0"
+      // The gap below each card is the dwell: the stretch of scrolling
+      // where this project is the only thing on screen and its CTA is
+      // reachable. Measured at about half a viewport per card.
+      className={`mb-6 lg:sticky ${last ? "lg:mb-0" : "lg:mb-[320px]"}`}
       style={{ top: TOP + index * STEP, zIndex: index + 1 }}
     >
       <motion.article
+        ref={(el) => {
+          self.current = el;
+          register(el);
+        }}
         style={{
-          scale: animate ? scale : 1,
+          scale,
           // Towards the top edge, so the strip left peeking above the
           // incoming card stays in line instead of sliding out of it.
           transformOrigin: "top center",
         }}
-        className={`border-ink/[0.08] rounded-cards grid gap-7 border p-6 sm:p-8 lg:h-[min(74vh,40rem)] lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-12 lg:p-10 ${theme.surface}`}
+        className={`border-ink/[0.08] rounded-cards grid gap-7 border p-6 sm:p-8 lg:h-[min(70vh,36rem)] lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:p-10 ${theme.surface}`}
       >
         <div className={flip ? "lg:order-2" : ""}>
           <div className="font-geist text-body-sm text-graphite/70 flex items-center gap-3">
@@ -224,12 +180,12 @@ function StackCard({
           </div>
 
           <h3 className={`${TYPE.h3} mt-4`}>{item.meta}</h3>
-          {/* The card's one strong line, and the most important text on it
-              after the project's name. */}
+          {/* The card's one strong line, and the only text on it doing any
+              persuading. */}
           <p className={`${TYPE.h2} mt-2`}>{item.headline}</p>
-          <p className={`${TYPE.body} mt-5 max-w-prose`}>{item.blurb}</p>
+          <p className={`${TYPE.body} mt-4 max-w-prose`}>{item.blurb}</p>
 
-          <ul className="mt-6 flex flex-wrap gap-2">
+          <ul className="mt-5 flex flex-wrap gap-2">
             {item.tags.map((t) => (
               <li
                 key={t}
@@ -240,86 +196,28 @@ function StackCard({
             ))}
           </ul>
 
-          <p className={`${TYPE.small} text-graphite/70 mt-5`}>
+          <p className={`${TYPE.small} text-graphite/70 mt-4`}>
             {[item.role, item.year].filter(Boolean).join(" · ")}
           </p>
 
-          {/* Only where there is a study to open. Intelgrader is on the page
-              as work, not as a link to a page nobody has written. */}
-          {item.study ? (
-            <LiquidButton to={`/work/${item.slug}`} size="sm" className="mt-6">
-              Explore project
-              <ArrowUpRightIcon />
-            </LiquidButton>
-          ) : null}
+          <LiquidButton to={`/work/${item.slug}`} size="sm" className="mt-5">
+            Explore project
+            <ArrowUpRightIcon />
+          </LiquidButton>
         </div>
 
-        <Figure item={item} flip={flip} />
+        {/* One cover, shown large. The small supporting thumbnails that
+            used to sit under it showed nothing legible at that size and
+            made four already-busy cards busier. */}
+        <figure className={`m-0 min-h-0 ${flip ? "lg:order-1" : ""}`}>
+          <img
+            src={item.cover}
+            alt={item.coverAlt}
+            loading="lazy"
+            className="rounded-images border-ink/[0.08] aspect-[16/10] w-full border bg-white object-cover"
+          />
+        </figure>
       </motion.article>
     </div>
-  );
-}
-
-/**
- * The visual half, composed to suit the project rather than dropped into the
- * same frame four times.
- *
- * `min-h-0` because a grid item carries `min-height: auto`, which lets a
- * tall image outvote whatever height the column was given.
- */
-function Figure({ item, flip }: { item: Item; flip: boolean }) {
-  const side = `min-h-0 ${flip ? "lg:order-1" : ""}`;
-
-  if (item.figure === "solo") {
-    return (
-      <figure className={`${side} m-0`}>
-        <img
-          src={item.hero}
-          alt={item.heroAlt}
-          loading="lazy"
-          // Cropped a little taller than the bento block, so the one-image
-          // card is a different shape as well as a different count.
-          className="rounded-images border-ink/[0.08] aspect-[7/6] w-full border bg-white object-cover object-top"
-        />
-      </figure>
-    );
-  }
-
-  if (item.figure === "screens" && "screens" in item) {
-    // Phone exports, so they stand in a row rather than stacking into a
-    // bento. The middle one is raised, which is the only thing keeping
-    // three identical rectangles from reading as a contact sheet.
-    const screens = item.screens;
-    return (
-      <figure className={`${side} m-0 flex items-center justify-center`}>
-        {screens.map((s, i) => (
-          <img
-            key={s.src}
-            src={s.src}
-            alt={s.alt}
-            loading="lazy"
-            // Overlapped rather than spaced: three phones laid side by side
-            // in a column this narrow come out too small to show anything.
-            // Overlapping buys each one about a fifth more width, and the
-            // middle screen sits forward and clear of both.
-            // 9/20 is the exports' own ratio (320x712), so the whole screen
-            // shows. Cropping them shorter left only the illustration at
-            // the top of each one visible, and the UI below it cut off.
-            className={`rounded-cards-sm border-ink/[0.08] aspect-[9/20] w-[38%] shrink-0 border bg-white object-cover ${
-              i === 0 ? "" : "-ml-5"
-            } ${i === 1 ? "z-10 -translate-y-6" : ""}`}
-          />
-        ))}
-      </figure>
-    );
-  }
-
-  return (
-    <BentoMedia
-      hero={item.hero}
-      heroAlt={item.heroAlt}
-      thumbs={item.shots}
-      className={side}
-    />
   );
 }

@@ -380,9 +380,13 @@ export const beyondScreen = [
  * supporting sentence, in the same voice as the Fun statement without
  * borrowing its wording: the two sections sit one above the other on the
  * homepage, so an echo would read as a copy-paste rather than a rhyme.
+ *
+ * No eyebrow above the heading. A `#Selected work` cue was tried and reads
+ * as a social-media tag rather than a section label, and the Fun section
+ * directly below opens on its heading with nothing above it, so the two
+ * now start the same way.
  */
 export const workStatement = {
-  label: "#Selected work",
   heading: ["Products people use,", "built one decision at a time"],
   lead: "Car care, exam prep, property and edtech. Different users, same job: making the next step obvious.",
 };
@@ -399,25 +403,23 @@ export const workIndex = {
  * The four cards in the stacked work section, in the order they are met.
  *
  * Clean4Wheels opens because it is the fullest piece of work; NioPractice
- * closes because it ends on a measured outcome and a case study to open.
- * Intelgrader and the Housing concept sit between them, which is also where
- * their CTAs are least missed: Intelgrader has no study page written yet.
+ * closes because it ends on a measured outcome.
  *
- * Fields, and which of them the stack actually leans on:
+ * Fields, and which of them the stack leans on:
  *
- *  - `headline` is the card's one strong line. It carries the interesting
- *    part of the project, not its description. `title` is kept beneath it
- *    for the work index and the case-study header, which still use it.
- *  - `blurb` is two or three sentences, no more. The visual does the rest.
- *  - `figure` picks the composition for the visual half, so four cards on
- *    one layout system still look like four different projects: `bento` is
- *    a hero over two supporting frames, `solo` is one full-height export,
- *    `screens` is a row of phones.
- *  - `study: false` means there is no case-study page yet, so the card shows
- *    the work without a button that leads nowhere.
+ *  - `headline` is the card's one strong line, and the only line doing any
+ *    persuading. `title` is kept under it for the work index and the
+ *    case-study header, which still use the longer form.
+ *  - `blurb` is **two sentences at most**: what the problem was, then what
+ *    changed. The first draft ran to four or five and buried the point. A
+ *    card is a reason to open the study, not a summary of it.
+ *  - `cover` is the project's existing cover image. One per card, shown
+ *    large. The small supporting thumbnails that used to sit under it made
+ *    the cards busy and showed nothing at that size; `shots` still feeds
+ *    the work index, which is built for them.
  *
- * Every number here already appears in the case studies or the CV. Nothing
- * in this file is estimated.
+ * Every number here already appears in a case study or the CV. Nothing in
+ * this file is estimated.
  */
 export const selectedWork = [
   {
@@ -429,9 +431,9 @@ export const selectedWork = [
     detail:
       "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
-    headline: "Nine steps to five, without losing the trust built in between",
+    headline: "Nine booking steps, cut to five",
     blurb:
-      "You hand over a key and then hear nothing until the car comes back. I rebuilt the booking flow around that silence, then gave the valet and the manager the same view the customer reads from, so one job tells one story end to end.",
+      "You hand over a key and hear nothing until the car comes back. The customer, the valet and the manager now read the same job off the same screen: booking complexity down 28%, manual coordination down 70%.",
     role: "UX Designer, Clean4Wheels",
     year: "2025",
     title:
@@ -440,7 +442,8 @@ export const selectedWork = [
       "Reduced booking complexity by 28% through a simplified, trust-driven booking experience, and cut manual operations by 70% while increasing service transparency with end-to-end verification.",
     tags: ["Automotive services", "Multi-panel platform", "Design system"],
     study: true,
-    figure: "bento" as const,
+    cover: "/work/clean4wheels.webp",
+    coverAlt: "Clean4Wheels on a laptop, tablet and phone",
     hero: "/work/clean4wheels.webp",
     heroAlt: "Clean4Wheels across customer, valet and manager screens",
     shots: [
@@ -457,17 +460,24 @@ export const selectedWork = [
     detail:
       "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
     meta: "Intelgrader",
-    headline: "One answer sheet, followed all the way to a parent's phone",
+    headline: "Eight pages that finally tell one story",
     blurb:
-      "Eight disconnected pages asked a visitor to assemble the product in their head. I made the site follow a single answer sheet instead, from the teacher who marks it to the student, the school and a parent's phone, and shipped it as a working eight-page demo with a design system behind it.",
+      "The old site asked a visitor to assemble the product in their head. It now follows a single answer sheet from the teacher who marks it to the student, the school, and a parent's phone.",
     role: "Product design, system and handoff",
     year: "",
     title: "Redesigning Intelgrader, one paper at a time",
     impact:
       "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
     tags: ["EdTech", "Landing page", "Design system"],
-    study: false,
-    figure: "solo" as const,
+    /**
+     * The study page is still the generic scaffold rather than a written
+     * case study, but it renders the project properly and the card needs
+     * the same action as every other card. Kavita chose it over leaving
+     * this one button missing.
+     */
+    study: true,
+    cover: "/work/intelgrader.webp",
+    coverAlt: "The Intelgrader landing page",
     hero: "/work/intelgrader.webp",
     heroAlt: "The Intelgrader landing page",
     shots: [] as { src: string; alt: string }[],
@@ -481,9 +491,9 @@ export const selectedWork = [
     detail:
       "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
     meta: "Housing.com",
-    headline: "Asking about a flat should not cost you your phone number",
+    headline: "Ask about a flat without handing over your number",
     blurb:
-      "Renters were handing a number to a stranger to ask one question, then getting called at work. Over two days I reworked discovery and the in-app chat so the conversation carries the trust, and the property details arrive before the contact does.",
+      "Renters gave a stranger their number to ask one question, then got called at work. The details now arrive before the contact does, and the conversation stays in the app.",
     role: "Self-directed concept, two days",
     year: "",
     title:
@@ -492,24 +502,13 @@ export const selectedWork = [
       "The redesigned flow improves discoverability, builds trust, and makes property communication feel more intuitive and human.",
     tags: ["UX design", "Mobile interface design", "Trust"],
     study: true,
-    figure: "screens" as const,
+    cover: "/work/housing.webp",
+    coverAlt: "The redesigned Housing Chats screens on three phones",
     hero: "/work/housing.webp",
     heroAlt: "The redesigned Housing Chats screens",
     shots: [
       { src: "/work/housing-chats/old-ui.webp", alt: "The original contact flow" },
       { src: "/work/housing-chats/new-ui.webp", alt: "The redesigned flow" },
-    ],
-    /**
-     * The phone exports, for the stacked card only.
-     *
-     * Kept apart from `hero`/`shots` because those feed the work index,
-     * where a 320x712 phone dropped into a landscape tile crops down to a
-     * sliver of its own status bar.
-     */
-    screens: [
-      { src: "/work/housing-chats/after-1.webp", alt: "Redesigned property search entry point" },
-      { src: "/work/housing-chats/after-3.webp", alt: "In-app chat with expressive replies" },
-      { src: "/work/housing-chats/after-2.webp", alt: "Property details visible before contact" },
     ],
   },
   {
@@ -521,9 +520,9 @@ export const selectedWork = [
     detail:
       "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
-    headline: "Students were quitting before they reached question one",
+    headline: "Students were quitting before question one",
     blurb:
-      "Building a practice test took more decisions than sitting one. I rebuilt subject selection and shortened the creation flow, so a student arrives at the first question while they still want to answer it.",
+      "Building a practice test took more decisions than sitting one. Subject selection and test creation were rebuilt around fewer of them: drop-offs down 35%, completion up 28%.",
     role: "UI Design Intern, NioPractice",
     year: "2024/25",
     title:
@@ -532,7 +531,8 @@ export const selectedWork = [
       "Improved subject selection for custom tests, cutting drop-offs by 35%, and shortened the test creation flow so fewer students abandoned it before the first question.",
     tags: ["EdTech", "Test preparation", "Information architecture"],
     study: true,
-    figure: "bento" as const,
+    cover: "/work/nio.webp",
+    coverAlt: "NioPractice open on a laptop",
     hero: "/work/nio.webp",
     heroAlt: "NioPractice across its practice and test screens",
     shots: [
