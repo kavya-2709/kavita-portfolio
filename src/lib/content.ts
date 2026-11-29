@@ -223,64 +223,66 @@ export const photoScatter = [
  * pixels that breaks the four-column grid into something hung, not aligned.
  */
 export const howIWork = {
-  label: "#How I work",
-  heading: ["Curious enough to ask.", "Practical enough to make."],
-  body: "I move from questions to prototypes, turning messy problems into experiences that feel clear, useful, and considered.",
+  label: "How I work",
+  heading: ["Ask first", "Then make it real"],
+  body: "I move from questions to prototypes, turning messy problems into products that feel clear and useful.",
   /**
-   * Four parts of one practice, not four services, and not a skills list.
-   * Each card has a few seconds to land: the heading carries the character,
-   * the line underneath gives it context, the mark reinforces the idea.
+   * Four parts of one practice, not four services. They overlap on the page
+   * because they overlap in the work, and focusing one brings that part
+   * forward without the others going away. That is the whole metaphor.
    *
-   * `mark` keys into `components/about/WorkMarks`. `lean` is the resting
-   * rotation of the mark and `nudge` its resting offset, both small, both
-   * only so the four rows do not sit on one invisible ruler.
-   *
-   * Headings keep their full stops here, against the house rule, because
-   * they are written as spoken statements rather than labels.
+   * `tilt` is the resting rotation, `drop` the resting vertical offset (lg
+   * and up only), `paper` the surface tone. Keep the copy this short: the
+   * section has about ten seconds to land.
    */
   cards: [
     {
       id: "why",
-      n: "01",
-      title: "I start with why.",
+      title: "I start with why",
       body: "I dig into people, context, and the messy bits before drawing the first screen.",
-      mark: "why" as const,
-      lean: -5,
-      nudge: 0,
+      tilt: -4,
+      drop: 0,
       paper: "bg-white",
+      sticker: "/life/sticker-why.webp",
+      stickerAlt: "Sticker of a startled cat captioned HUH!?",
+      stickerTilt: -12,
     },
     {
       id: "simple",
-      n: "02",
-      title: "I make complexity feel simple.",
+      title: "I make complexity feel simple",
       body: "I turn tangled journeys into clear flows that feel natural to use.",
-      mark: "simple" as const,
-      lean: 4,
-      nudge: 10,
-      paper: "bg-paper-white",
+      tilt: 2,
+      drop: 34,
+      paper: "bg-mist-gray",
+      sticker: "/life/sticker-problem.png",
+      stickerAlt: "Sticker of a pleased cat giving a thumbs up",
+      stickerTilt: 8,
     },
     {
       id: "details",
-      n: "03",
-      title: "I care about the details.",
+      title: "I care about the details",
       body: "Systems, hierarchy, motion, and tiny interactions make the experience feel like one product.",
-      mark: "details" as const,
-      lean: -3,
-      nudge: 6,
-      paper: "bg-white",
+      tilt: -2,
+      drop: 12,
+      paper: "bg-solar-wash/40",
+      sticker: "/life/sticker-detail.webp",
+      stickerAlt: "Sticker of a cat in reading glasses studying a document",
+      stickerTilt: -6,
     },
     {
       id: "repeat",
-      n: "04",
-      title: "I make, test, repeat.",
-      body: "I prototype ideas early, learn from feedback, and refine until the experience clicks.",
-      mark: "repeat" as const,
-      lean: 6,
-      nudge: 14,
-      paper: "bg-paper-white",
+      title: "I make, test, repeat",
+      body: "I prototype ideas early, learn from feedback, and keep refining until the experience clicks.",
+      tilt: 4,
+      drop: 42,
+      paper: "bg-peach-wash/35",
+      sticker: "/life/sticker-repeat.png",
+      stickerAlt: "Sticker of a cat pressing a keyboard key labelled perfect",
+      stickerTilt: 14,
     },
   ],
 };
+
 
 export const capabilities = [
   {
@@ -690,21 +692,27 @@ export const playground = {
   blurbAfter:
     ", usually long before anyone writes a spec for it.",
   /**
-   * One rail, not a strip of tiles. The reel already carries its own
-   * pacing, so a caption under every frame would be describing motion the
-   * viewer is watching happen.
+   * The clips in the strip. Add to this list and the strip takes them.
    *
-   * 1280x720, 10s, 10.8MB of WebM. It is heavy, which is why `Reel` leaves
-   * `preload="none"` and only attaches `src` once the section is within
-   * 600px of the viewport. Source stays in `assets-source/playground/`.
+   * No captions under them. Each clip carries its own pacing, so a line of
+   * text under one would be describing motion the viewer is watching
+   * happen; `label` is the accessible name, not a visible caption.
    *
-   * The poster is frame 0 of this exact file, not a chosen frame: it has to
-   * match what the video shows on its first painted frame, or the clip
-   * visibly jumps the moment playback starts.
+   * These are heavy (the first is 1280x720, 10s, 10.8MB of WebM), so the
+   * strip leaves `preload="none"` and only attaches `src` once the section
+   * is within 600px of the viewport. Sources stay in
+   * `assets-source/playground/`.
+   *
+   * A `poster` has to be frame 0 of its own clip, not a chosen frame, or
+   * the clip visibly jumps the moment playback starts.
    */
-  reel: "/work/playground/animation-rail.webm",
-  reelPoster: "/work/playground/animation-rail-poster.webp",
-  reelLabel: "Interface motion reel",
+  clips: [
+    {
+      src: "/work/playground/animation-rail.webm",
+      poster: "/work/playground/animation-rail-poster.webp",
+      label: "Interface motion reel",
+    },
+  ],
 };
 
 /**

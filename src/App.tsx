@@ -9,6 +9,7 @@ import { LiquidFilter } from "./components/LiquidButton";
 import ScrollToTop from "./components/ScrollToTop";
 import SelectedWork from "./sections/SelectedWork";
 import Explorations from "./components/playground/Explorations";
+import Playground from "./sections/Playground";
 import FishTrail from "./components/FishTrail";
 import Hero from "./sections/Hero";
 import Intro from "./sections/Intro";
@@ -47,9 +48,14 @@ function Home() {
         <SelectedWork />
         {/* The self-directed work sits directly under the case studies, so
             the homepage runs from what she was hired to do to what she makes
-            unasked. The motion reel stays on /fun only: it is a 10.8MB clip
-            and the homepage should not carry it. */}
+            unasked. */}
         <Explorations as="h2" more />
+        {/* The motion strip follows it, as it does on /fun. It was kept off
+            the homepage before because the clips are heavy, which the strip
+            now handles itself: nothing is fetched until it is within 600px
+            of the viewport, so a visitor who never scrolls this far pays
+            nothing for it. */}
+        <Playground />
         <Testimonials />
       </main>
       <Contact />
