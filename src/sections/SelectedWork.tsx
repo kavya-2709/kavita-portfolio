@@ -5,7 +5,6 @@ import { TYPE } from "../lib/type";
 import { LiquidButton } from "../components/LiquidButton";
 import { ArrowUpRightIcon } from "../components/icons";
 import { themeFor } from "../lib/surfaces";
-import { KoiBody } from "../components/Koi";
 
 /**
  * Selected work: one project on screen at a time, swapped by scrolling.
@@ -50,10 +49,6 @@ import { KoiBody } from "../components/Koi";
 /** How much scrolling each project gets, as a share of the viewport. */
 const PER_CARD_VH = 65;
 
-/** Counter geometry, fixed so the koi can be placed by arithmetic. */
-const DOT_W = 48;
-const DOT_GAP = 8;
-
 /**
  * Whether this screen gets the pinned, one-at-a-time treatment.
  *
@@ -79,8 +74,6 @@ export default function SelectedWork() {
    */
   const [pinned, setPinned] = useState(wantsPin);
   const [active, setActive] = useState(0);
-  /** Which way the koi is pointing: it turns to face the way you moved. */
-  const [facing, setFacing] = useState(1);
   const lastActive = useRef(0);
   const total = selectedWork.length;
 
@@ -128,9 +121,6 @@ export default function SelectedWork() {
       const p = (window.scrollY - s.top) / s.travel;
       const i = Math.min(total - 1, Math.max(0, Math.floor(p * total)));
       if (i === lastActive.current) return;
-      // Decided here rather than in an effect on `active`: this is the
-      // event that caused the change, and it knows where we came from.
-      setFacing(i > lastActive.current ? 1 : -1);
       lastActive.current = i;
       setActive(i);
     };
@@ -143,22 +133,19 @@ export default function SelectedWork() {
     };
   }, [pinned, span, total]);
 
-  /** Jumps to the middle of a project's stretch of scroll. */
-  const goTo = (i: number) => {
-    const s = span();
-    if (!s) return;
-    window.scrollTo({ top: s.top + ((i + 0.5) / total) * s.travel });
-  };
-
   return (
     <section id="work" className="relative py-14 md:py-20">
       <Container>
         {/* Short on purpose. The cards are the section. */}
         <div className="max-w-2xl">
           <h2 className={TYPE.h2}>
-            {workStatement.heading[0]}
-            <br />
-            {workStatement.heading[1]}
+            {workStatement.headingBefore}{" "}
+            {/* The same orange italic word the Fun heading uses, so the two
+                sections read as one site rather than two designs. */}
+            <span className="font-serif-display text-[color:#ef5a22] italic">
+              {workStatement.headingAccent}
+            </span>{" "}
+            {workStatement.headingAfter}
           </h2>
           <p className={`${TYPE.body} mt-5`}>{workStatement.lead}</p>
         </div>
@@ -173,14 +160,7 @@ export default function SelectedWork() {
           className={pinned ? "sticky top-0 flex h-screen items-center" : ""}
         >
           <Container>
-            {pinned ? (
-              <Counter
-                active={active}
-                total={total}
-                goTo={goTo}
-                facing={facing}
-              />
-            ) : null}
+            {pinned ? <KeywordTag active={active} /> : null}
 
             {/*
               Stacked by grid, not by absolute positioning.
@@ -209,73 +189,40 @@ export default function SelectedWork() {
 }
 
 /**
- * Which project you are on, and a way to any of the others.
+ * One word for the project you are on, in the Fun section's tag.
  *
- * It earns its place twice over. One card at a time hides how many there
- * are, and the three cards that are not showing are `inert`, so without
- * these there would be no way to reach them except by scrolling.
+ * It replaces an 01–04 counter with a swimming koi. The counter said how
+ * far through you were, which is something the scrollbar already says; the
+ * word says what the project is *about*, which nothing else on the card
+ * does in one glance. It is also the same component the Fun cards use, so
+ * the two halves of the homepage now mark their contents the same way.
+ *
+ * All four words are rendered into one grid cell and faded between, rather
+ * than swapping the text of a single element. Two reasons, both structural:
+ * a text swap has nothing to transition between, and the cell sizes itself
+ * to the longest word once, so the tag holds one width instead of jumping
+ * as the words change length.
  */
-function Counter({
-  active,
-  total,
-  goTo,
-  facing,
-}: {
-  active: number;
-  total: number;
-  goTo: (i: number) => void;
-  /** 1 going forward, -1 going back. The koi turns to match. */
-  facing: number;
-}) {
+function KeywordTag({ active }: { active: number }) {
   return (
-    <div className="relative inline-block">
-      <div className="flex" style={{ gap: DOT_GAP }}>
-        {Array.from({ length: total }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => goTo(i)}
-            aria-current={i === active}
-            aria-label={`Project ${i + 1} of ${total}: ${selectedWork[i].meta}`}
-            style={{ width: DOT_W }}
-            className={`font-geist text-body-sm grid h-8 place-items-center rounded-full transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              i === active
-                ? "bg-ink text-paper-white"
-                : "text-graphite/60 hover:text-ink bg-ink/[0.05]"
-            }`}
-          >
-            {String(i + 1).padStart(2, "0")}
-          </button>
-        ))}
-      </div>
-
-      {/*
-        The koi swims to whichever number you are on.
-
-        It is the same fish as the loader and the scroll trail, so this
-        adds motion without adding a fifth drawing to the site. The travel
-        is a transform transition rather than an animated value, so it
-        plays wherever CSS plays; the idle bob is a keyframe, which the
-        global reduced-motion rule already stills.
-
-        Position is arithmetic, not measurement: the buttons are a fixed
-        width and gap, so the fish's home is `index * (width + gap)` and
-        nothing has to be read back out of the DOM.
-      */}
-      <div aria-hidden className="pointer-events-none mt-1 h-7">
-        <div
-          className="w-12 transition-transform duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-          style={{
-            transform: `translateX(${active * (DOT_W + DOT_GAP)}px) scaleX(${facing})`,
-          }}
+    <div
+      // The live word is announced; the three parked behind it are not.
+      aria-live="polite"
+      className="font-geist text-body-sm text-ink bg-mist-gray inline-grid rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold"
+    >
+      {selectedWork.map((item, i) => (
+        <span
+          key={item.slug}
+          aria-hidden={i !== active}
+          className={`col-start-1 row-start-1 text-center transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            i === active
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-1 opacity-0"
+          }`}
         >
-          <svg viewBox="-31 -12 50 24" className="h-7 w-12 overflow-visible">
-            <g className="koi-bob">
-              <KoiBody />
-            </g>
-          </svg>
-        </div>
-      </div>
+          {item.keyword}
+        </span>
+      ))}
     </div>
   );
 }
@@ -325,6 +272,14 @@ function ProjectPanel({
         28px between groups.
       */}
       <div>
+        {/* Unpinned there is no shared tag above the stack, so each card
+            carries its own, exactly as the Fun cards do. */}
+        {pinned ? null : (
+          <p className="font-geist text-body-sm text-ink bg-mist-gray mb-5 inline-block rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold">
+            {item.keyword}
+          </p>
+        )}
+
         <div className="font-geist text-body-sm text-graphite/70 flex items-center gap-3">
           <span>{item.index}</span>
           <span className="bg-ink/15 h-px w-6" />

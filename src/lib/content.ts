@@ -385,9 +385,17 @@ export const beyondScreen = [
  * as a social-media tag rather than a section label, and the Fun section
  * directly below opens on its heading with nothing above it, so the two
  * now start the same way.
+ *
+ * One word is set in the koi orange, in serif italic, exactly as the Fun
+ * heading sets its tag. Two sections one above the other, each with a
+ * single word lifted the same way, read as one site rather than as two
+ * designs that happen to share a page.
  */
 export const workStatement = {
-  heading: ["Products people use,", "built one decision at a time"],
+  headingBefore: "Products people use, built one",
+  /** The orange word. Fun's heading accents one word too, never two. */
+  headingAccent: "decision",
+  headingAfter: "at a time",
   lead: "Car care, exam prep, property and edtech. Different users, same job: making the next step obvious.",
 };
 
@@ -523,7 +531,7 @@ export const selectedWork = [
     slug: "housing",
     category: "Property · Self-directed",
     /** The one thing this project was really about, and why. */
-    keyword: "safety",
+    keyword: "privacy",
     detail:
       "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
     meta: "Housing.com",
