@@ -5,6 +5,7 @@ import { TYPE } from "../lib/type";
 import { LiquidButton } from "../components/LiquidButton";
 import { ArrowUpRightIcon } from "../components/icons";
 import { themeFor } from "../lib/surfaces";
+import { KoiBody } from "../components/Koi";
 
 /**
  * Selected work: one project on screen at a time, swapped by scrolling.
@@ -49,9 +50,20 @@ import { themeFor } from "../lib/surfaces";
 /** How much scrolling each project gets, as a share of the viewport. */
 const PER_CARD_VH = 65;
 
-/** Whether this screen gets the pinned, one-at-a-time treatment. */
+/** Counter geometry, fixed so the koi can be placed by arithmetic. */
+const DOT_W = 48;
+const DOT_GAP = 8;
+
+/**
+ * Whether this screen gets the pinned, one-at-a-time treatment.
+ *
+ * Height matters as much as width. A card that does not fit inside the
+ * pinned viewport has nowhere to go, so a short window gets the plain
+ * column instead, the same as a phone does.
+ */
 const wantsPin = () =>
   window.matchMedia("(min-width: 1024px)").matches &&
+  window.innerHeight >= 680 &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function SelectedWork() {
@@ -67,6 +79,9 @@ export default function SelectedWork() {
    */
   const [pinned, setPinned] = useState(wantsPin);
   const [active, setActive] = useState(0);
+  /** Which way the koi is pointing: it turns to face the way you moved. */
+  const [facing, setFacing] = useState(1);
+  const lastActive = useRef(0);
   const total = selectedWork.length;
 
   /**
@@ -112,7 +127,12 @@ export default function SelectedWork() {
       if (!s) return;
       const p = (window.scrollY - s.top) / s.travel;
       const i = Math.min(total - 1, Math.max(0, Math.floor(p * total)));
-      setActive((prev) => (prev === i ? prev : i));
+      if (i === lastActive.current) return;
+      // Decided here rather than in an effect on `active`: this is the
+      // event that caused the change, and it knows where we came from.
+      setFacing(i > lastActive.current ? 1 : -1);
+      lastActive.current = i;
+      setActive(i);
     };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
@@ -154,16 +174,24 @@ export default function SelectedWork() {
         >
           <Container>
             {pinned ? (
-              <Counter active={active} total={total} goTo={goTo} />
+              <Counter
+                active={active}
+                total={total}
+                goTo={goTo}
+                facing={facing}
+              />
             ) : null}
 
-            <div
-              className={
-                pinned
-                  ? "relative mt-5 h-[min(66vh,34rem)]"
-                  : "flex flex-col gap-6"
-              }
-            >
+            {/*
+              Stacked by grid, not by absolute positioning.
+              Every card is placed in the same cell, so the block is as tall
+              as the tallest card and all four are stretched to exactly that
+              height. The fixed height this replaces was the cause of the
+              uneven framing: content that fitted at one window height
+              overflowed its own padding at another, and the gap under the
+              CTA differed from card to card.
+            */}
+            <div className={pinned ? "mt-5 grid" : "flex flex-col gap-6"}>
               {selectedWork.map((item, i) => (
                 <ProjectPanel
                   key={item.slug}
@@ -191,29 +219,63 @@ function Counter({
   active,
   total,
   goTo,
+  facing,
 }: {
   active: number;
   total: number;
   goTo: (i: number) => void;
+  /** 1 going forward, -1 going back. The koi turns to match. */
+  facing: number;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      {Array.from({ length: total }, (_, i) => (
-        <button
-          key={i}
-          type="button"
-          onClick={() => goTo(i)}
-          aria-current={i === active}
-          aria-label={`Project ${i + 1} of ${total}: ${selectedWork[i].meta}`}
-          className={`font-geist text-body-sm rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            i === active
-              ? "bg-ink text-paper-white px-3.5 py-1"
-              : "text-graphite/60 hover:text-ink bg-ink/[0.05] px-3 py-1"
-          }`}
+    <div className="relative inline-block">
+      <div className="flex" style={{ gap: DOT_GAP }}>
+        {Array.from({ length: total }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => goTo(i)}
+            aria-current={i === active}
+            aria-label={`Project ${i + 1} of ${total}: ${selectedWork[i].meta}`}
+            style={{ width: DOT_W }}
+            className={`font-geist text-body-sm grid h-8 place-items-center rounded-full transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              i === active
+                ? "bg-ink text-paper-white"
+                : "text-graphite/60 hover:text-ink bg-ink/[0.05]"
+            }`}
+          >
+            {String(i + 1).padStart(2, "0")}
+          </button>
+        ))}
+      </div>
+
+      {/*
+        The koi swims to whichever number you are on.
+
+        It is the same fish as the loader and the scroll trail, so this
+        adds motion without adding a fifth drawing to the site. The travel
+        is a transform transition rather than an animated value, so it
+        plays wherever CSS plays; the idle bob is a keyframe, which the
+        global reduced-motion rule already stills.
+
+        Position is arithmetic, not measurement: the buttons are a fixed
+        width and gap, so the fish's home is `index * (width + gap)` and
+        nothing has to be read back out of the DOM.
+      */}
+      <div aria-hidden className="pointer-events-none mt-1 h-7">
+        <div
+          className="w-12 transition-transform duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{
+            transform: `translateX(${active * (DOT_W + DOT_GAP)}px) scaleX(${facing})`,
+          }}
         >
-          {String(i + 1).padStart(2, "0")}
-        </button>
-      ))}
+          <svg viewBox="-31 -12 50 24" className="h-7 w-12 overflow-visible">
+            <g className="koi-bob">
+              <KoiBody />
+            </g>
+          </svg>
+        </div>
+      </div>
     </div>
   );
 }
@@ -238,11 +300,11 @@ function ProjectPanel({
       // stop and a CTA nobody can see.
       inert={pinned && !live}
       aria-hidden={pinned && !live}
-      className={`border-ink/[0.08] rounded-cards grid gap-7 border p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:p-10 ${
+      className={`border-ink/[0.08] rounded-cards grid gap-8 border p-7 sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:p-11 ${
         theme.surface
       } ${
         pinned
-          ? `absolute inset-0 transition-[opacity,transform,filter] duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          ? `col-start-1 row-start-1 transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
               live
                 ? "pointer-events-auto translate-y-0 scale-100 opacity-100 blur-0"
                 : `pointer-events-none opacity-0 ${
@@ -254,6 +316,14 @@ function ProjectPanel({
           : ""
       }`}
     >
+      {/*
+        One vertical rhythm, declared once.
+
+        The spacing used to be six different `mt-` values picked per
+        element, which is why no two cards framed the same way. Three steps
+        now: 8px inside a pair that belongs together, 20px between items,
+        28px between groups.
+      */}
       <div>
         <div className="font-geist text-body-sm text-graphite/70 flex items-center gap-3">
           <span>{item.index}</span>
@@ -261,28 +331,28 @@ function ProjectPanel({
           <span>{item.category}</span>
         </div>
 
-        <h3 className={`${TYPE.h3} mt-4`}>{item.meta}</h3>
+        <h3 className={`${TYPE.h3} mt-5`}>{item.meta}</h3>
         {/* The one line doing any persuading. */}
         <p className={`${TYPE.h2} mt-2`}>{item.headline}</p>
-        <p className={`${TYPE.body} mt-4 max-w-prose`}>{item.blurb}</p>
+        <p className={`${TYPE.body} mt-5 max-w-prose`}>{item.blurb}</p>
 
         {/* The figures, read at a glance rather than dug out of a sentence. */}
-        <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+        <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4">
           {item.metrics.map((m) => (
             <div key={m.label} className="max-w-[13rem]">
               <dt className="font-serif-display text-ink text-[1.75rem] leading-none">
                 {m.value}
               </dt>
-              <dd className={`${TYPE.small} mt-1.5`}>{m.label}</dd>
+              <dd className={`${TYPE.small} mt-2`}>{m.label}</dd>
             </div>
           ))}
         </dl>
 
-        <p className={`${TYPE.small} text-graphite/70 mt-6`}>
+        <p className={`${TYPE.small} text-graphite/70 mt-7`}>
           {[item.role, item.year].filter(Boolean).join(" · ")}
         </p>
 
-        <LiquidButton to={`/work/${item.slug}`} size="sm" className="mt-4">
+        <LiquidButton to={`/work/${item.slug}`} size="sm" className="mt-5">
           Explore project
           <ArrowUpRightIcon />
         </LiquidButton>

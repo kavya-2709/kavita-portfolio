@@ -405,20 +405,21 @@ export const workIndex = {
  * Clean4Wheels opens because it is the fullest piece of work; NioPractice
  * closes because it ends on a measured outcome.
  *
- * The copy follows the two case-study skills Kavita supplied, and three of
- * their rules changed this file:
+ * Two things govern the copy.
  *
- *  - **Lead with the outcome, not the brief.** A headline that states the
- *    problem leaves the reader to do the arithmetic. One that states what
- *    changed, with the figure in it, does not.
- *  - **First person, active verbs.** The previous draft had drifted into
- *    the passive ("subject selection was rebuilt"), which quietly removes
- *    her from her own work.
- *  - **No source, no claim.** Every figure traces to a written case study
- *    or the CV. Nothing is borrowed from a product's own marketing: the
- *    Intelgrader landing page advertises "2,000+ teachers", which is the
- *    client's claim about their product rather than a result of this work,
- *    so it is not here.
+ * **The headline poses the project, it does not report it.** An earlier
+ * draft opened every card with "I cut", "I rebuilt", "I took out". Four
+ * cards of that is one person narrating at you, and a reader who does not
+ * yet care what she did has no reason to start. Each headline is now
+ * either a question the project answers or the change it made, stated as a
+ * change. The blurb then says what the product actually is, which the
+ * first-person version never got round to.
+ *
+ * **No source, no claim.** Every figure traces to a written case study or
+ * the CV. Nothing is borrowed from a product's own marketing: the
+ * Intelgrader site advertises "2,000+ teachers", which is the client's
+ * claim about their product rather than a result of this work, so it is
+ * not here.
  *
  * Fields, and which of them the stack leans on:
  *
@@ -448,9 +449,9 @@ export const selectedWork = [
     detail:
       "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
-    headline: "I cut a nine-step booking down to five",
+    headline: "From nine steps to five, with nothing lost in between",
     blurb:
-      "You hand over a key and then hear nothing until the car comes back. I rebuilt the booking around that silence and put the customer, the valet and the manager on one shared view of the same job.",
+      "Clean4Wheels sends a valet to your door to clean your car, across three apps that never agreed with each other. Booking is now five steps instead of nine, and the customer, the valet and the manager all watch the same job move.",
     /** Both figures are from the Clean4Wheels case study. */
     metrics: [
       { value: "28%", label: "Less booking complexity" },
@@ -476,22 +477,26 @@ export const selectedWork = [
   {
     index: "02",
     slug: "intelgrader",
-    category: "EdTech · Marketing site",
+    /**
+     * Not "marketing site". This was a revamp of the product itself, and
+     * calling it a landing page undersold it to the one reader who matters.
+     */
+    category: "EdTech · Product revamp",
     /** The one thing this project was really about, and why. */
     keyword: "clarity",
     detail:
       "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
     meta: "Intelgrader",
-    headline: "I made eight scattered pages tell one story",
+    headline: "What if one marked paper reached everyone waiting on it?",
     blurb:
-      "The old site asked a visitor to assemble the product in their head. I rebuilt it to follow a single answer sheet, from the teacher who marks it to the student, the school, and a parent's phone.",
+      "Intelgrader marks school answer sheets in minutes instead of evenings. The revamp follows a single paper the whole way, from the teacher who marks it to the student, the school and a parent's phone, with a design system underneath it.",
     /**
      * Scope, not impact, and the labels say so. This one shipped as a demo
      * and has no measured outcome yet; inventing one to make the card rhyme
      * with the others is the single thing that would undo the section.
      */
     metrics: [
-      { value: "8", label: "Pages, shipped as a working demo" },
+      { value: "8", label: "Screens, designed and built end to end" },
       { value: "1", label: "Design system, documented for handoff" },
     ],
     role: "Product design, system and handoff",
@@ -499,7 +504,7 @@ export const selectedWork = [
     title: "Redesigning Intelgrader, one paper at a time",
     impact:
       "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
-    tags: ["EdTech", "Landing page", "Design system"],
+    tags: ["EdTech", "Product revamp", "Design system"],
     /**
      * The study page is still the generic scaffold rather than a written
      * case study, but it renders the project properly and the card needs
@@ -522,9 +527,9 @@ export const selectedWork = [
     detail:
       "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
     meta: "Housing.com",
-    headline: "I took the phone number out of asking about a flat",
+    headline: "What if asking about a flat cost you nothing?",
     blurb:
-      "Renters gave a stranger their number to ask one question, then got called at work for weeks. In two days I reworked discovery and the in-app chat so the property details arrive before the contact does.",
+      "On Housing.com a renter traded their phone number for one question, then fielded calls at work for weeks. The reworked flow puts the property details before the contact and keeps the whole conversation inside the app.",
     /** A self-directed concept, so the figures are scope and say so. */
     metrics: [
       { value: "2 days", label: "Self-directed concept, start to finish" },
@@ -555,9 +560,9 @@ export const selectedWork = [
     detail:
       "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
-    headline: "I cut drop-offs before question one by 35%",
+    headline: "Starting a test now takes fewer decisions than finishing one",
     blurb:
-      "Building a practice test took more decisions than sitting one. I rebuilt subject selection and shortened test creation, so a student reaches the first question while they still want to answer it.",
+      "NioPractice is GATE and JEE prep built on custom practice tests, and building one used to be the hard part. Subject selection and test creation were rebuilt around fewer choices, so a student reaches question one while they still want to answer it.",
     /** Drop-offs from the NioPractice study; completion from the CV. */
     metrics: [
       { value: "35%", label: "Fewer drop-offs before the first question" },

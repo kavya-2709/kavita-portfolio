@@ -169,6 +169,22 @@
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-fog); }
 
+/* The little koi that marks which project you are on in Selected work.
+   It idles here and swims between the numbers on a transform transition.
+   `transform-box: fill-box` is what makes `transform-origin: center` mean
+   the fish's own centre rather than the SVG's origin, which for this
+   drawing sits at the fish's nose. */
+@keyframes koi-bob {
+  0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+  50%      { transform: translateY(-1.5px) rotate(2.5deg); }
+}
+
+.koi-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: koi-bob 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
