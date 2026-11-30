@@ -496,11 +496,7 @@ export const selectedWork = [
   {
     index: "02",
     slug: "intelgrader",
-    /**
-     * No mark for this one yet, so the tag shows the name instead.
-     * Drop a file in here and it becomes a logo like the rest.
-     */
-    logo: "",
+    logo: "/work/intelgrader/logo.webp",
     /**
      * Not "marketing site". This was a revamp of the product itself, and
      * calling it a landing page undersold it to the one reader who matters.
@@ -929,3 +925,7 @@ export { nio } from "./nio";
 
 /** Housing.com Chats case study copy. Kept in its own module for length. */
 export { housing } from "./housing";
+
+
+/** Intelgrader case study copy. Kept in its own module for length. */
+export { intelgrader } from "./intelgrader";

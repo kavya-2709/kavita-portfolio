@@ -28,6 +28,7 @@ import Contact from "./sections/Contact";
 const Clean4WheelsCase = lazy(() => import("./pages/Clean4WheelsCase"));
 const NioCase = lazy(() => import("./pages/NioCase"));
 const HousingCase = lazy(() => import("./pages/HousingCase"));
+const IntelgraderCase = lazy(() => import("./pages/IntelgraderCase"));
 
 /**
  * The playground carries a canvas and its own drawing logic, and the
@@ -90,11 +91,12 @@ function App() {
                   Work. It now points at what replaced it. */}
               <Route path="/playground" element={<Navigate to="/fun" replace />} />
               <Route path="/work" element={<WorkPage />} />
-              {/* All three case studies are written. The :slug scaffold below
-                is now only a fallback for an unknown slug. */}
+              {/* All four case studies are written. The :slug scaffold
+                below is now only a fallback for an unknown slug. */}
               <Route path="/work/clean4wheels" element={<Clean4WheelsCase />} />
               <Route path="/work/niopractice" element={<NioCase />} />
               <Route path="/work/housing" element={<HousingCase />} />
+              <Route path="/work/intelgrader" element={<IntelgraderCase />} />
               <Route path="/work/:slug" element={<CaseStudy />} />
               {/* Anything unmatched goes home rather than rendering a page
                   with a nav and nothing under it. Removing /fun/admin made

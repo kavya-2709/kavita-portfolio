@@ -79,6 +79,22 @@ export const PROJECT_THEME: Record<string, ProjectTheme> = {
       "--section-dark": "#222539",
     } as CSSProperties,
   },
+  intelgrader: {
+    surface: "bg-card-intel",
+    brand: "text-brand-intel",
+    vars: {
+      ...BADGE,
+      ...BAND,
+      /** Read off the built page: the primary button and the dark band. */
+      "--brand": "#2f72d0",
+      "--brand-soft": "#eaf1fb",
+      "--figure": "#2f72d0",
+      "--figure-bar": "#428fe9",
+      "--highlight": "#dceafb",
+      "--section-warm": "#f7f9fc",
+      "--section-dark": "#101a2e",
+    } as CSSProperties,
+  },
   housing: {
     surface: "bg-card-housing",
     brand: "text-brand-housing",

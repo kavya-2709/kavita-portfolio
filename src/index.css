@@ -38,12 +38,14 @@
   --color-card-c4w: #fbeef0;
   --color-card-nio: #ebf4fb;
   --color-card-housing: #f2ecfd;
+  --color-card-intel: #eaf1fb;
 
   /* The accents those tints are drawn from, for rules, numerals and CTAs
      inside each study. */
   --color-brand-c4w: #98002e;
   --color-brand-nio: #1f7fbb;
   --color-brand-housing: #5e23dc;
+  --color-brand-intel: #2f72d0;
 
   /* Playground accent. The warm ground was dropped when the motion strip
      went in — the clips carry their own colour and a tinted band behind them
