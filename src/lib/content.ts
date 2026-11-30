@@ -394,7 +394,16 @@ export const beyondScreen = [
  * designs that happen to share a page.
  */
 export const workStatement = {
-  headingBefore: "Products people use, built one",
+  /**
+   * Broken by hand, into two lines of about the same length.
+   *
+   * Left to wrap on its own it put "time" alone on a second line, which
+   * reads as a mistake at this size. The break is after "built" rather
+   * than at the comma because it measures more even: 359 and 301 against
+   * 286 and 383 at the width this sits in.
+   */
+  headingLine: "Products people use, built",
+  headingBefore: "one",
   /** The orange word. Fun's heading accents one word too, never two. */
   headingAccent: "decision",
   headingAfter: "at a time",

@@ -139,6 +139,8 @@ export default function SelectedWork() {
         {/* Short on purpose. The cards are the section. */}
         <div className="max-w-2xl">
           <h2 className={TYPE.h2}>
+            {workStatement.headingLine}
+            <br />
             {workStatement.headingBefore}{" "}
             {/* The same orange italic word the Fun heading uses, so the two
                 sections read as one site rather than two designs. */}
