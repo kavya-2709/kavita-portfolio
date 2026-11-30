@@ -731,6 +731,11 @@ export const playground = {
       label: "Flipkart Minutes logo animation",
     },
     {
+      src: "/work/playground/little-wins-stars.mp4",
+      poster: "/work/playground/little-wins-stars-poster.webp",
+      label: "Little Wins star collection",
+    },
+    {
       src: "/work/playground/football-loader.mp4",
       poster: "/work/playground/football-loader-poster.webp",
       label: "Football loader",
@@ -746,6 +751,11 @@ export const playground = {
       label: "Spider web card",
     },
     {
+      src: "/work/playground/pet-animation.mp4",
+      poster: "/work/playground/pet-animation-poster.webp",
+      label: "Pet picker animation",
+    },
+    {
       src: "/work/playground/pumpkin-cat.mp4",
       poster: "/work/playground/pumpkin-cat-poster.webp",
       label: "Spooky pumpkin cat card",
@@ -759,6 +769,11 @@ export const playground = {
       src: "/work/playground/leaf-jet.mp4",
       poster: "/work/playground/leaf-jet-poster.webp",
       label: "Leaf and jet",
+    },
+    {
+      src: "/work/playground/deadpool-cinematic.mp4",
+      poster: "/work/playground/deadpool-cinematic-poster.webp",
+      label: "Deadpool cinematic",
     },
   ],
 };

@@ -272,7 +272,25 @@ function Clip({
     // A clip fetched a moment ago has nothing to play yet; this starts it
     // the instant it does.
     el.addEventListener("loadeddata", start, { once: true });
-    return () => el.removeEventListener("loadeddata", start);
+
+    /**
+     * Start it again when the page comes back.
+     *
+     * A browser suspends media on a page it considers hidden, and leaves
+     * it suspended on return. Without this the effect has no reason to run
+     * again for a card that was already placed, so a visitor who changes
+     * tab and comes back finds the rail moving between frozen cards. Only
+     * the ones that happen to change position would ever recover.
+     */
+    const resume = () => {
+      if (!document.hidden) start();
+    };
+    document.addEventListener("visibilitychange", resume);
+
+    return () => {
+      el.removeEventListener("loadeddata", start);
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, [playing, load]);
 
   return (
