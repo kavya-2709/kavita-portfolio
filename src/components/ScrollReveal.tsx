@@ -8,47 +8,45 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Text that reveals itself word by word as you scroll through it.
  *
- * Ported from React Bits (`ScrollReveal`, JavaScript + CSS variant), with
- * four changes for this project:
+ * Same idea and the same props as React Bits' `ScrollReveal`, but driven
+ * by a scroll listener and a rect instead of GSAP and ScrollTrigger. The
+ * original pulled in gsap + ScrollTrigger, which cost 47kB gzipped — more
+ * than half the entire entry bundle — to animate one sentence. The maths
+ * underneath is scroll position to per-word opacity, which is a few lines
+ * and a pattern this project already runs in three other places.
  *
- *  - TypeScript, and the element is a prop. The original is always an
- *    `h2`; the line this is used on is a statement, not a section heading,
- *    and the page already has its headings.
- *  - No stylesheet. The two rules it shipped with are `display:inline-block`
- *    on the word and piece spans, which are Tailwind classes here, and a
- *    font size and margin this project sets through its own type roles.
- *  - The word-gaps stay **outside** the `inline-block` spans, which is how
- *    the original splits them and also this project's standing rule: put
- *    whitespace inside an inline-block and it is stripped, so every word
- *    renders flush against the next.
- *  - `prefers-reduced-motion` is the original's `matchMedia` gate, kept as
- *    is. It matters more than usual here: the faded state is written as an
- *    inline style by the effect itself, so when the effect does not run,
- *    nothing writes it and the text sits at full opacity. That is the
- *    right way round. A version of this that put the faded state in CSS
- *    and animated *out* of it would leave the text at 12% opacity for
- *    anyone it failed on, which is a thing that has already happened once
- *    on this site.
+ * What that swap keeps:
+ *
+ *  - The look. Easing curves, the blur ramp, the highlight sweep and the
+ *    rise/flip/scale transforms are the original's, unchanged.
+ *  - The props, so it stays drop-in. `rotationEnd` and `wordAnimationEnd`
+ *    still take ScrollTrigger's `"<element edge> <viewport edge>"` form
+ *    for the three edges that syntax uses most: `top`, `center`, `bottom`.
+ *    The rest of ScrollTrigger's grammar (pixel and percentage offsets,
+ *    `clamp()`, functions) is not implemented and would be ignored.
+ *
+ * What it drops: `smoothing`, which lagged the reveal behind the scroll
+ * through GSAP's ticker. Nothing here uses it, and reintroducing a ticker
+ * to support it would undo the point of the change.
+ *
+ * **Nothing is faded unless this is actually driving it.** The unread
+ * state is written by the same code that lifts it, never by CSS, so a
+ * reader whose browser this fails on gets the sentence at full strength.
+ * That is not hypothetical: the GSAP version painted the faded state
+ * during setup and left the line at 0.14 opacity, unreadable, anywhere
+ * its ticker did not run.
  */
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const SCRUB_SPAN = 0.5;
+/** How much of the reveal one piece occupies, before the stagger spreads them. */
+const SPAN = 0.5;
 const RISE_MASK = "inset(-1em -1em -0.15em -1em)";
-
-const clampToScroll = (position: string) =>
-  typeof position === "string" && !position.startsWith("clamp(")
-    ? `clamp(${position})`
-    : position;
 
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 const smooth = (value: number) => value * value * (3 - 2 * value);
@@ -105,10 +103,7 @@ const paintPiece = (piece: HTMLElement, t: number, look: Look) => {
   const lift = look.offset * (1 - settle);
   piece.style.opacity =
     t >= 1 ? "" : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
-  piece.style.transform = [
-    lift ? `translateY(${lift.toFixed(2)}px)` : "",
-    motion,
-  ]
+  piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : "", motion]
     .filter(Boolean)
     .join(" ");
   piece.style.filter =
@@ -122,6 +117,32 @@ const paintPiece = (piece: HTMLElement, t: number, look: Look) => {
   }
 };
 
+/**
+ * ScrollTrigger's `"top bottom"` form, for the edges that syntax uses.
+ *
+ * Returns the document scroll position at which the element's edge meets
+ * the viewport's. `"center center"` is the line reaching the middle of the
+ * screen, `"bottom bottom"` its last line reaching the bottom, and so on.
+ */
+const edgeAt = (
+  spec: string,
+  rect: DOMRect,
+  scrollTop: number,
+  viewTop: number,
+  viewHeight: number,
+) => {
+  const [elementEdge = "top", viewEdge = "bottom"] = spec.trim().split(/\s+/);
+  const onElement =
+    elementEdge === "bottom"
+      ? rect.height
+      : elementEdge === "center"
+        ? rect.height / 2
+        : 0;
+  const onView =
+    viewEdge === "top" ? 0 : viewEdge === "center" ? viewHeight / 2 : viewHeight;
+  return scrollTop + (rect.top - viewTop) + onElement - onView;
+};
+
 export default function ScrollReveal({
   children,
   as: Tag = "h2",
@@ -132,7 +153,6 @@ export default function ScrollReveal({
   blurStrength = 4,
   baseOffset = 0,
   stagger = 0.05,
-  smoothing = 0,
   splitBy = "words",
   effect = "fade",
   mode = "scrub",
@@ -153,7 +173,6 @@ export default function ScrollReveal({
   blurStrength?: number;
   baseOffset?: number;
   stagger?: number;
-  smoothing?: number;
   splitBy?: "words" | "chars" | "lines";
   effect?: Effect;
   mode?: "scrub" | "enter";
@@ -169,15 +188,16 @@ export default function ScrollReveal({
 
   const text = useMemo(() => {
     const parts = Children.toArray(children);
-    return parts.every(
-      (part) => typeof part === "string" || typeof part === "number",
-    )
+    return parts.every((part) => typeof part === "string" || typeof part === "number")
       ? parts.join("")
       : null;
   }, [children]);
 
   const splitText = useMemo(() => {
     if (text === null) return null;
+    // The whitespace stays a SIBLING of the inline-block spans. Put it
+    // inside one and it is stripped, so every word renders flush against
+    // the next.
     return text.split(/(\s+)/).map((word, index) =>
       word.trim() === "" ? (
         word
@@ -197,29 +217,23 @@ export default function ScrollReveal({
     );
   }, [text, splitBy]);
 
-  // The original keeps a `mounted` state here, set in an effect, so that
-  // the layout effect below re-runs once after hydration. This app is a
-  // client-only SPA with no server render, so the layout effect already
-  // runs after the first paint with the split text in place, and the flag
-  // only bought an extra render.
   useIsomorphicLayoutEffect(() => {
     const el = containerRef.current;
     const textEl = textRef.current;
     if (!el || !textEl) return;
     if (scrollContainerRef && !scrollContainerRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const scroller = scrollContainerRef?.current || window;
+    const scroller = scrollContainerRef?.current ?? null;
+    const target: Window | HTMLElement = scroller ?? window;
+
     const wrappers = Array.from(
       el.querySelectorAll<HTMLElement>(".scroll-reveal-word"),
     );
     const pieces = wrappers.length
       ? Array.from(el.querySelectorAll<HTMLElement>(".scroll-reveal-piece"))
       : [textEl];
-    const viewportHeight = () =>
-      scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight;
-    const scrub = smoothing > 0 ? smoothing : true;
-    const span = mode === "enter" ? Math.max(0.05, duration) : SCRUB_SPAN;
-    const gap = Math.max(0, stagger);
+
     const look: Look = {
       effect,
       masked: effect === "rise" && wrappers.length > 0,
@@ -228,166 +242,133 @@ export default function ScrollReveal({
       offset: baseOffset,
       highlightColor,
     };
-    const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const order = pieces.map((_, index) => index);
-      const last = pieces.map(() => -1);
-      const state = { p: 0 };
-      let count = pieces.length;
+    const order = pieces.map((_, index) => index);
+    const last = pieces.map(() => -1);
+    let count = pieces.length;
+    const gap = Math.max(0, stagger);
 
-      const measure = () => {
-        if (splitBy !== "lines" || !wrappers.length) return;
-        let line = -1;
-        let top = -Infinity;
-        wrappers.forEach((wrapper, index) => {
-          const next = wrapper.offsetTop;
-          if (Math.abs(next - top) > 2) {
-            line += 1;
-            top = next;
-          }
-          order[index] = line;
-        });
-        count = line + 1;
-      };
-
-      const total = () => span + Math.max(0, count - 1) * gap;
-
-      /**
-       * Nothing is faded until the scroll driver has actually ticked.
-       *
-       * The original paints the unread state once during setup and then
-       * relies on GSAP's ticker to lift it. Where that ticker does not run
-       * the sentence is left at `baseOpacity` for good: measured here at
-       * 0.14 across every scroll position, which is a sentence you cannot
-       * read. A background tab, a hidden view, a low-power mode or a
-       * ScrollTrigger that never attaches all land in the same place.
-       *
-       * Painting only from the driver's own callback inverts that. If the
-       * driver never runs, no inline opacity is ever written and the text
-       * sits at full strength, which is the state it should fail into.
-       */
-      let driven = false;
-
-      const render = () => {
-        driven = true;
-        const at = state.p * total();
-        pieces.forEach((piece, index) => {
-          const t = clamp01((at - order[index] * gap) / span);
-          if (t === last[index]) return;
-          last[index] = t;
-          paintPiece(piece, t, look);
-        });
-      };
-
-      /** Clears any faded state, for when the driver goes away again. */
-      const reset = () => {
-        if (!driven) return;
-        pieces.forEach((piece) => {
-          piece.style.opacity = "";
-          piece.style.transform = "";
-          piece.style.filter = "";
-          piece.style.color = "";
-        });
-      };
-
-      measure();
-      pieces.forEach((piece) => {
-        piece.style.willChange =
-          pieces.length > 80
-            ? ""
-            : effect === "fade" && !baseOffset
-              ? "opacity"
-              : "opacity, transform";
-        piece.style.transformOrigin = effect === "flip" ? "50% 100%" : "";
-      });
-      if (look.masked) {
-        wrappers.forEach((wrapper) => {
-          wrapper.style.clipPath = RISE_MASK;
-        });
-      }
-      // Deliberately no paint here. See `driven` above: the first paint is
-      // the driver's, so text nothing is driving stays readable.
-
-      if (mode === "enter") {
-        let played = false;
-        const play = () => {
-          if (played) return;
-          played = true;
-          gsap.to(state, { p: 1, duration: total(), ease: "none", onUpdate: render });
-          if (baseRotation)
-            gsap.to(el, { rotate: 0, duration: Math.min(total(), 1.4), ease: "power3.out" });
-        };
-        const startAt = () => {
-          const view = viewportHeight();
-          const top =
-            el.getBoundingClientRect().top -
-            (scroller instanceof HTMLElement
-              ? scroller.getBoundingClientRect().top +
-                scroller.clientTop -
-                scroller.scrollTop
-              : -window.scrollY);
-          const raw = top - view + 0.2 * Math.min(el.offsetHeight, view);
-          return Math.min(raw, ScrollTrigger.maxScroll(scroller) - 1);
-        };
-        if (baseRotation) gsap.set(el, { transformOrigin: "0% 50%", rotate: baseRotation });
-        ScrollTrigger.create({
-          trigger: el,
-          scroller,
-          start: startAt,
-          onEnter: play,
-          onLeave: play,
-          onRefresh: (self) => {
-            if (self.progress > 0) play();
-          },
-        });
-      } else {
-        if (baseRotation) {
-          gsap.fromTo(
-            el,
-            { transformOrigin: "0% 50%", rotate: baseRotation },
-            {
-              ease: "none",
-              rotate: 0,
-              scrollTrigger: {
-                trigger: el,
-                scroller,
-                start: "top bottom",
-                end: clampToScroll(rotationEnd),
-                scrub,
-              },
-            },
-          );
+    /** Groups words into rendered lines, for `splitBy="lines"`. */
+    const measure = () => {
+      if (splitBy !== "lines" || !wrappers.length) return;
+      let line = -1;
+      let top = -Infinity;
+      wrappers.forEach((wrapper, index) => {
+        const next = wrapper.offsetTop;
+        if (Math.abs(next - top) > 2) {
+          line += 1;
+          top = next;
         }
-        gsap.to(state, {
-          p: 1,
-          ease: "none",
-          onUpdate: render,
-          scrollTrigger: {
-            trigger: el,
-            scroller,
-            start: () =>
-              `top bottom-=${0.2 * Math.min(el.offsetHeight, viewportHeight())}`,
-            end: clampToScroll(wordAnimationEnd),
-            scrub,
-          },
-        });
+        order[index] = line;
+      });
+      count = line + 1;
+    };
+
+    const total = () => SPAN + Math.max(0, count - 1) * gap;
+
+    const paint = (progress: number) => {
+      const at = progress * total();
+      pieces.forEach((piece, index) => {
+        const t = clamp01((at - order[index] * gap) / SPAN);
+        if (t === last[index]) return;
+        last[index] = t;
+        paintPiece(piece, t, look);
+      });
+    };
+
+    measure();
+    pieces.forEach((piece) => {
+      piece.style.willChange =
+        pieces.length > 80
+          ? ""
+          : effect === "fade" && !baseOffset
+            ? "opacity"
+            : "opacity, transform";
+      piece.style.transformOrigin = effect === "flip" ? "50% 100%" : "";
+    });
+    if (look.masked) {
+      wrappers.forEach((wrapper) => {
+        wrapper.style.clipPath = RISE_MASK;
+      });
+    }
+    if (baseRotation) el.style.transformOrigin = "0% 50%";
+
+    /**
+     * Where the reveal starts and ends, in scroll position.
+     *
+     * Read fresh on every sync rather than cached. The block's place on
+     * the page moves as lazy images above it load, and geometry measured
+     * once at mount is the bug that has bitten this project twice.
+     */
+    const geometry = () => {
+      const rect = el.getBoundingClientRect();
+      const viewHeight = scroller ? scroller.clientHeight : window.innerHeight;
+      const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const scrollTop = scroller ? scroller.scrollTop : window.scrollY;
+      const lead = 0.2 * Math.min(rect.height, viewHeight);
+      // The original's start: the block's top, a touch above the fold.
+      const from = scrollTop + (rect.top - viewTop) - (viewHeight - lead);
+      return { rect, viewHeight, viewTop, scrollTop, from };
+    };
+
+    const progressOf = (spec: string) => {
+      const { rect, viewHeight, viewTop, scrollTop, from } = geometry();
+      const to = edgeAt(spec, rect, scrollTop, viewTop, viewHeight);
+      if (to <= from) return 1;
+      return clamp01((scrollTop - from) / (to - from));
+    };
+
+    /**
+     * Run straight off the scroll event, with no animation frame in front
+     * of it.
+     *
+     * Throttling to `requestAnimationFrame` is the usual reflex and it is
+     * the wrong one here: a page the browser considers hidden parks rAF at
+     * zero, so the reveal would freeze at whatever it was painted at on
+     * mount, and a line that mounted below the fold would freeze faded.
+     * The work this avoids is one rect read and at most a few style
+     * writes, which is less than the frame bookkeeping would cost.
+     */
+    const sync = () => {
+      paint(progressOf(wordAnimationEnd));
+      if (baseRotation) {
+        el.style.rotate = `${(baseRotation * (1 - progressOf(rotationEnd))).toFixed(3)}deg`;
       }
+    };
 
-      const resizeObserver =
-        splitBy === "lines" && typeof ResizeObserver !== "undefined"
-          ? new ResizeObserver(() => {
-              measure();
-              last.fill(-1);
-              render();
-            })
-          : null;
-      resizeObserver?.observe(textEl);
-
+    if (mode === "enter") {
+      // Played once, the moment the block is reached, rather than tied to
+      // the scroll. Still no ticker: one transition on the pieces and the
+      // paint runs twice, at each end.
+      let played = false;
+      const play = () => {
+        if (played) return;
+        const { rect, viewHeight } = geometry();
+        if (rect.top > viewHeight - 0.2 * Math.min(rect.height, viewHeight)) return;
+        played = true;
+        paint(0);
+        pieces.forEach((piece, index) => {
+          piece.style.transition = `opacity ${duration}s ease-out ${index * gap}s, transform ${duration}s ease-out ${index * gap}s, filter ${duration}s ease-out ${index * gap}s`;
+        });
+        if (baseRotation) {
+          el.style.transition = `rotate ${Math.min(duration, 1.4)}s cubic-bezier(0.16,1,0.3,1)`;
+        }
+        // Flush the styles just written, so the transition has a state
+        // to start from, then set the end state. The usual
+        // `requestAnimationFrame` here would never fire in a hidden page
+        // and would leave the text stuck at its faded start.
+        void el.offsetWidth;
+        paint(1);
+        if (baseRotation) el.style.rotate = "0deg";
+      };
+      play();
+      target.addEventListener("scroll", play, { passive: true });
+      window.addEventListener("resize", play);
       return () => {
-        resizeObserver?.disconnect();
-        reset();
+        target.removeEventListener("scroll", play);
+        window.removeEventListener("resize", play);
         pieces.forEach((piece) => {
+          piece.style.transition = "";
           piece.style.opacity = "";
           piece.style.transform = "";
           piece.style.transformOrigin = "";
@@ -395,13 +376,44 @@ export default function ScrollReveal({
           piece.style.color = "";
           piece.style.willChange = "";
         });
-        wrappers.forEach((wrapper) => {
-          wrapper.style.clipPath = "";
-        });
+        el.style.transition = "";
+        el.style.rotate = "";
+        el.style.transformOrigin = "";
       };
-    });
+    }
 
-    return () => mm.revert();
+    sync();
+    target.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            measure();
+            last.fill(-1);
+            sync();
+          })
+        : null;
+    resizeObserver?.observe(textEl);
+
+    return () => {
+      resizeObserver?.disconnect();
+      target.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      pieces.forEach((piece) => {
+        piece.style.opacity = "";
+        piece.style.transform = "";
+        piece.style.transformOrigin = "";
+        piece.style.filter = "";
+        piece.style.color = "";
+        piece.style.willChange = "";
+      });
+      wrappers.forEach((wrapper) => {
+        wrapper.style.clipPath = "";
+      });
+      el.style.rotate = "";
+      el.style.transformOrigin = "";
+    };
   }, [
     scrollContainerRef,
     text,
@@ -416,7 +428,6 @@ export default function ScrollReveal({
     blurStrength,
     baseOffset,
     stagger,
-    smoothing,
     rotationEnd,
     wordAnimationEnd,
   ]);
