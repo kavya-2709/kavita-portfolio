@@ -407,7 +407,6 @@ export const workStatement = {
   /** The orange word. Fun's heading accents one word too, never two. */
   headingAccent: "decision",
   headingAfter: "at a time",
-  lead: "Car care, exam prep, property and edtech. Different users, same job: making the next step obvious.",
 };
 
 export const workIndex = {

@@ -10,10 +10,15 @@ import { themeFor } from "../lib/surfaces";
  * Selected work: one project on screen at a time, swapped by scrolling.
  *
  * The section pins for its length and the cards exchange places inside it.
- * Scroll down and the next project rises into view while the current one
- * lifts, shrinks and fades out; scroll back up and exactly the same thing
- * happens in reverse. One project is ever fully visible, so the reader is
- * never deciding which of two cards they are meant to be looking at.
+ * Scroll down and the next project comes in from the right while the
+ * current one leaves to the left; scroll back up and exactly the same
+ * thing happens in reverse. One project is ever fully visible, so the
+ * reader is never deciding which of two cards they are meant to look at.
+ *
+ * The travel is sideways rather than vertical because the page is already
+ * moving down: a card that also rises is going the same way as the scroll
+ * and reads as part of it, where one crossing the frame reads as its own
+ * movement, a project handing over to the next.
  *
  * This replaces a sticky stack where the cards physically overlapped. The
  * stack was right on paper and wrong in the hand: the covering never looked
@@ -24,10 +29,11 @@ import { themeFor } from "../lib/surfaces";
  * Four things hold this together:
  *
  *  - **Direction comes out of the arithmetic, not a scroll-direction flag.**
- *    Cards before the active one are parked above it, cards after it below.
- *    Scrolling down, the next card is below and rises; scrolling up, the
- *    card you just left is now "after" the active one, so it returns from
- *    below of its own accord. Nothing has to remember which way you went.
+ *    Cards before the active one are parked to its left, cards after it to
+ *    its right. Scrolling down, the next card is on the right and crosses
+ *    in; scrolling up, the card you just left is now "after" the active
+ *    one, so it returns from the right of its own accord. Nothing has to
+ *    remember which way you went.
  *
  *  - **The motion is a CSS transition, not an animated value.** Only the
  *    active index comes from JavaScript. Where `requestAnimationFrame` is
@@ -149,7 +155,6 @@ export default function SelectedWork() {
             </span>{" "}
             {workStatement.headingAfter}
           </h2>
-          <p className={`${TYPE.body} mt-5`}>{workStatement.lead}</p>
         </div>
       </Container>
 
@@ -191,38 +196,49 @@ export default function SelectedWork() {
 }
 
 /**
- * One word for the project you are on, in the Fun section's tag.
+ * The tag above the cards: the project's word, and the project.
  *
- * It replaces an 01–04 counter with a swimming koi. The counter said how
- * far through you were, which is something the scrollbar already says; the
- * word says what the project is *about*, which nothing else on the card
- * does in one glance. It is also the same component the Fun cards use, so
- * the two halves of the homepage now mark their contents the same way.
+ * The word alone was not enough. It says what a project was *about*,
+ * which is the interesting half, but on its own "trust" does not tell you
+ * whose card you are looking at, and that is the half the eye wants
+ * first. A logo would say it, except only three of the four have one, and
+ * a row that is a logo, a logo, a word, a logo reads as a mistake.
  *
- * All four words are rendered into one grid cell and faded between, rather
- * than swapping the text of a single element. Two reasons, both structural:
- * a text swap has nothing to transition between, and the cell sizes itself
- * to the longest word once, so the tag holds one width instead of jumping
- * as the words change length.
+ * So the name travels with the word, in the Fun cards' own tag, which is
+ * also what keeps the two halves of the homepage marking their contents
+ * the same way.
+ *
+ * Both parts are rendered once per project into one grid cell and faded
+ * between, rather than swapping the text of a single element. Two reasons,
+ * both structural: a text swap has nothing to transition between, and the
+ * cell sizes itself to the widest pair once, so the tag holds one width
+ * instead of jumping as the names change length.
  */
 function KeywordTag({ active }: { active: number }) {
   return (
     <div
-      // The live word is announced; the three parked behind it are not.
+      // The live pair is announced; the three parked behind it are not.
       aria-live="polite"
-      className="font-geist text-body-sm text-ink bg-mist-gray inline-grid rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold"
+      className="inline-grid"
     >
       {selectedWork.map((item, i) => (
         <span
           key={item.slug}
           aria-hidden={i !== active}
-          className={`col-start-1 row-start-1 text-center transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          // Sliding the same way the cards do, so the tag reads as part of
+          // the same movement rather than a label that happens to change.
+          className={`col-start-1 row-start-1 flex items-center gap-3 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             i === active
-              ? "translate-y-0 opacity-100"
-              : "pointer-events-none translate-y-1 opacity-0"
+              ? "translate-x-0 opacity-100"
+              : "pointer-events-none translate-x-3 opacity-0"
           }`}
         >
-          {item.keyword}
+          <span className="font-geist text-body-sm text-ink bg-mist-gray rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold">
+            {item.keyword}
+          </span>
+          <span className="font-geist text-body-sm text-graphite">
+            {item.meta}
+          </span>
         </span>
       ))}
     </div>
@@ -236,7 +252,7 @@ function ProjectPanel({
 }: {
   item: (typeof selectedWork)[number];
   pinned: boolean;
-  /** `past` is parked above the live card, `next` below it. */
+  /** `past` is parked to the left of the live card, `next` to its right. */
   state: "past" | "live" | "next";
 }) {
   const live = state === "live";
@@ -255,11 +271,11 @@ function ProjectPanel({
         pinned
           ? `col-start-1 row-start-1 transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
               live
-                ? "pointer-events-auto translate-y-0 scale-100 opacity-100 blur-0"
+                ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
                 : `pointer-events-none opacity-0 ${
                     state === "past"
-                      ? "-translate-y-10 scale-[0.94]"
-                      : "translate-y-10 scale-[0.98]"
+                      ? "-translate-x-[14%] scale-[0.96]"
+                      : "translate-x-[14%] scale-[0.96]"
                   }`
             }`
           : ""
