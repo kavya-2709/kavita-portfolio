@@ -716,11 +716,6 @@ export const playground = {
    */
   clips: [
     {
-      src: "/work/playground/animation-rail.webm",
-      poster: "/work/playground/animation-rail-poster.webp",
-      label: "Interface motion reel",
-    },
-    {
       src: "/work/playground/tabby-run.mp4",
       poster: "/work/playground/tabby-run-poster.webp",
       label: "Tabby run cycle",
@@ -739,6 +734,31 @@ export const playground = {
       src: "/work/playground/football-loader.mp4",
       poster: "/work/playground/football-loader-poster.webp",
       label: "Football loader",
+    },
+    {
+      src: "/work/playground/ghost-creepster.mp4",
+      poster: "/work/playground/ghost-creepster-poster.webp",
+      label: "Ghost creepster card",
+    },
+    {
+      src: "/work/playground/spider-web.mp4",
+      poster: "/work/playground/spider-web-poster.webp",
+      label: "Spider web card",
+    },
+    {
+      src: "/work/playground/pumpkin-cat.mp4",
+      poster: "/work/playground/pumpkin-cat-poster.webp",
+      label: "Spooky pumpkin cat card",
+    },
+    {
+      src: "/work/playground/hen-field.mp4",
+      poster: "/work/playground/hen-field-poster.webp",
+      label: "Hen in a field",
+    },
+    {
+      src: "/work/playground/leaf-jet.mp4",
+      poster: "/work/playground/leaf-jet-poster.webp",
+      label: "Leaf and jet",
     },
   ],
 };

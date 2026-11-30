@@ -33,7 +33,7 @@ import { TYPE } from "../lib/type";
  */
 
 /** How long a clip holds the middle before the rail advances. */
-const HOLD_MS = 2600;
+const HOLD_MS = 3500;
 
 export default function Playground() {
   return (
@@ -110,6 +110,44 @@ function MotionRail() {
   );
 
   /**
+   * Which clips have had a `src` attached, and so have been fetched.
+   *
+   * Nine clips is about 66MB, and handing all of them to the browser at
+   * once because the section came near the viewport is most of that
+   * downloaded for someone who looks at three cards. A clip is fetched
+   * when it is next in line, which is one turn before it is needed, and
+   * once fetched it stays: taking a `src` away restarts the download the
+   * next time round.
+   */
+  const [fetched, setFetched] = useState(
+    () => new Set([total - 1, 0, 1].map((i) => (i + total) % total)),
+  );
+
+  /** Moves the rail, and puts the new card's neighbours in line to fetch. */
+  const focus = useCallback(
+    (index: number) => {
+      setFetched((prev) => {
+        const next = new Set(prev);
+        for (const step of [-1, 0, 1]) next.add((index + step + total) % total);
+        return next.size === prev.size ? prev : next;
+      });
+      setActive(index);
+    },
+    [total],
+  );
+
+  /**
+   * The current index, for the timer to read without being rebuilt every
+   * time the rail moves. Written in an effect rather than during render,
+   * because a render is not allowed to have side effects and a ref write
+   * is one.
+   */
+  const activeRef = useRef(active);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  /**
    * Advances on a timer, which skips a turn while a pointer is over the
    * rail or a card has focus. A carousel that keeps moving under the thing
    * someone is trying to look at or click is the whole reason carousels
@@ -130,10 +168,10 @@ function MotionRail() {
       if (el && (el.matches(":hover") || el.contains(document.activeElement))) {
         return;
       }
-      setActive((i) => (i + 1) % total);
+      focus((activeRef.current + 1) % total);
     }, HOLD_MS);
     return () => window.clearInterval(id);
-  }, [load, total]);
+  }, [load, total, focus]);
 
   return (
     <div
@@ -160,8 +198,8 @@ function MotionRail() {
             aria-hidden={reachable ? undefined : true}
             aria-current={focused}
             aria-label={clip.label}
-            onClick={() => setActive(index)}
-            onFocus={() => setActive(index)}
+            onClick={() => focus(index)}
+            onFocus={() => focus(index)}
             style={{
               width: "var(--card)",
               height: "var(--card)",
@@ -176,7 +214,11 @@ function MotionRail() {
               reachable ? "cursor-pointer" : "pointer-events-none"
             }`}
           >
-            <Clip clip={clip} load={load} playing={reachable} />
+            <Clip
+              clip={clip}
+              load={load && fetched.has(index)}
+              playing={focused}
+            />
           </button>
         );
       })}
@@ -191,21 +233,50 @@ function Clip({
 }: {
   clip: (typeof p.clips)[number];
   load: boolean;
-  /** Only the focused card and its neighbours run. */
+  /** Only the card in the middle runs. */
   playing: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
 
+  /**
+   * The clip restarts from its first frame every time it reaches the
+   * middle, and only the middle one runs.
+   *
+   * Before this, every card within one of the middle played and none of
+   * them was ever rewound, so a clip arrived part-way through whatever it
+   * had been doing while it waited its turn. With clips running 13 to 23
+   * seconds against a card's few seconds in the middle, you almost never
+   * saw a beginning, which reads as the rail waiting out somebody else's
+   * timeline instead of showing you a thing from the start.
+   *
+   * Rewinding also means the card's time in the middle is the rail's to
+   * decide. Nothing here consults how long a clip is.
+   */
   useEffect(() => {
     const el = video.current;
     if (!el || !load) return;
-    if (playing) {
-      // Rejected when the browser declines to autoplay. Nothing to do
-      // about it and nothing breaks: the poster stays up.
-      void el.play().catch(() => {});
-    } else {
+    if (!playing) {
       el.pause();
+      return;
     }
+    const start = () => {
+      // Throws while the browser has no data to seek within. Starting a
+      // fresh element plays from zero anyway, so there is nothing to do.
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* not seekable yet */
+      }
+      // Rejected when the browser declines to autoplay. Nothing breaks:
+      // the poster stays up.
+      void el.play().catch(() => {});
+    };
+    start();
+    // A clip fetched a moment ago may not be seekable yet; this catches it
+    // the instant it is, so the first card a visitor sees starts at zero
+    // like every card after it.
+    el.addEventListener("loadeddata", start, { once: true });
+    return () => el.removeEventListener("loadeddata", start);
   }, [playing, load]);
 
   return (
