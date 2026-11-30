@@ -32,8 +32,8 @@ import { TYPE } from "../lib/type";
  *    everything else here.
  */
 
-/** How long a clip holds the middle before the rail advances. */
-const HOLD_MS = 3500;
+/** How long a card holds the middle before the rail advances. */
+const HOLD_MS = 3000;
 
 export default function Playground() {
   return (
@@ -112,15 +112,15 @@ function MotionRail() {
   /**
    * Which clips have had a `src` attached, and so have been fetched.
    *
-   * Nine clips is about 66MB, and handing all of them to the browser at
+   * Nine clips is about 63MB, and handing all of them to the browser at
    * once because the section came near the viewport is most of that
-   * downloaded for someone who looks at three cards. A clip is fetched
-   * when it is next in line, which is one turn before it is needed, and
-   * once fetched it stays: taking a `src` away restarts the download the
-   * next time round.
+   * downloaded for someone who watches a few cards go by. A clip is
+   * fetched once it has a place on the rail, which is two turns before it
+   * reaches the middle, and once fetched it stays: taking a `src` away
+   * restarts the download the next time round.
    */
   const [fetched, setFetched] = useState(
-    () => new Set([total - 1, 0, 1].map((i) => (i + total) % total)),
+    () => new Set([-2, -1, 0, 1, 2].map((i) => (i + total) % total)),
   );
 
   /** Moves the rail, and puts the new card's neighbours in line to fetch. */
@@ -128,7 +128,9 @@ function MotionRail() {
     (index: number) => {
       setFetched((prev) => {
         const next = new Set(prev);
-        for (const step of [-1, 0, 1]) next.add((index + step + total) % total);
+        for (const step of [-2, -1, 0, 1, 2]) {
+          next.add((index + step + total) % total);
+        }
         return next.size === prev.size ? prev : next;
       });
       setActive(index);
@@ -186,6 +188,10 @@ function MotionRail() {
         const slot = SLOTS[diff];
         const focused = diff === 0;
         const reachable = Math.abs(diff) <= 1;
+        // Every card with a place on the rail runs, including the two at
+        // zero opacity: they are already moving when they slide into view,
+        // which is the difference between a rail and a slideshow.
+        const placed = Math.abs(diff) <= 2;
 
         return (
           <button
@@ -217,7 +223,7 @@ function MotionRail() {
             <Clip
               clip={clip}
               load={load && fetched.has(index)}
-              playing={focused}
+              playing={placed}
             />
           </button>
         );
@@ -233,24 +239,24 @@ function Clip({
 }: {
   clip: (typeof p.clips)[number];
   load: boolean;
-  /** Only the card in the middle runs. */
+  /** Every card that has a place in the rail runs, not just the middle. */
   playing: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
 
   /**
-   * The clip restarts from its first frame every time it reaches the
-   * middle, and only the middle one runs.
+   * Every card on the rail runs, continuously, and is never rewound.
    *
-   * Before this, every card within one of the middle played and none of
-   * them was ever rewound, so a clip arrived part-way through whatever it
-   * had been doing while it waited its turn. With clips running 13 to 23
-   * seconds against a card's few seconds in the middle, you almost never
-   * saw a beginning, which reads as the rail waiting out somebody else's
-   * timeline instead of showing you a thing from the start.
+   * The rail is a wall of motion that happens to bring one card forward;
+   * it is not a player that shows clips one at a time. So taking the
+   * middle changes a card's size and position and nothing else, and a card
+   * off to the side is as alive as the one in front of it.
    *
-   * Rewinding also means the card's time in the middle is the rail's to
-   * decide. Nothing here consults how long a clip is.
+   * An earlier version ran only the middle card and restarted it each
+   * time it arrived. That made every card's animation start from its own
+   * first frame, which sounds better than it looked: the two cards beside
+   * the live one sat frozen, so most of what you could see of the rail was
+   * still, and the thing lost the point of being a motion rail.
    */
   useEffect(() => {
     const el = video.current;
@@ -259,22 +265,12 @@ function Clip({
       el.pause();
       return;
     }
-    const start = () => {
-      // Throws while the browser has no data to seek within. Starting a
-      // fresh element plays from zero anyway, so there is nothing to do.
-      try {
-        el.currentTime = 0;
-      } catch {
-        /* not seekable yet */
-      }
-      // Rejected when the browser declines to autoplay. Nothing breaks:
-      // the poster stays up.
-      void el.play().catch(() => {});
-    };
+    // Rejected when the browser declines to autoplay. Nothing breaks: the
+    // poster stays up.
+    const start = () => void el.play().catch(() => {});
     start();
-    // A clip fetched a moment ago may not be seekable yet; this catches it
-    // the instant it is, so the first card a visitor sees starts at zero
-    // like every card after it.
+    // A clip fetched a moment ago has nothing to play yet; this starts it
+    // the instant it does.
     el.addEventListener("loadeddata", start, { once: true });
     return () => el.removeEventListener("loadeddata", start);
   }, [playing, load]);
