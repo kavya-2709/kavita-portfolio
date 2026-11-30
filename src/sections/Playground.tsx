@@ -1,40 +1,50 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { playground as p } from "../lib/content";
-import { Container } from "../components/ui";
+import { Container, EASE } from "../components/ui";
 import { TYPE } from "../lib/type";
 
 /**
- * Playground — the motion clips.
+ * Playground — the motion rail.
  *
- * The label, the sticker and the line above are unchanged.
+ * A staggered carousel of square cards. The focused clip sits upright in
+ * the middle at full size, its neighbours lean away from it, scaled down
+ * and offset in opposite directions, and the two beyond those sit further
+ * out at zero opacity waiting to come round. It advances on its own and
+ * you can click or tab to any visible card to bring it forward.
  *
- * **A clip here is already a rail.** The first one is a composition of
- * several separate motion studies laid out side by side and moving: an
- * avatar card, a Halloween screen, a pet-picker screen. That is the thing
- * the section is showing, and it is meant to be read at size.
+ * **Every clip is cropped to 1:1.** That is the point of the shape rather
+ * than a side effect: a new clip can be any aspect the export happened to
+ * be, 16:9, 9:16 or 4:5, and it drops into the same square without the
+ * rail having to know anything about it. The trade is a centre crop, so a
+ * clip whose subject sits off-centre loses the edges.
  *
- * Getting that wrong is what the previous version did. It treated the whole
- * composition as one thumbnail, then tiled four shrunken copies of it across
- * the screen to fill a marquee, so the page showed four tiny identical
- * copies of a busy picture instead of one rail you could actually watch.
+ * It needs at least five clips. The five positions are filled by modulo,
+ * so with fewer than that a clip would have to occupy two places at once.
  *
- * So the rule is: **a clip is shown at full width, never shrunk to make a
- * loop work.** With one clip that means exactly what it meant before, the
- * rail lying open on the page and looping on its own. With more than one,
- * they travel past in an endless strip, still at full width, one at a time.
- * The strip only exists once there is more than one thing to put in it.
+ * Two deliberate departures from the markup this was built from:
+ *
+ *  - **No shadows.** The source leans on `box-shadow` for the depth, and
+ *    this site has none anywhere by standing rule: cards get their
+ *    definition from a hairline. The scale and opacity differences carry
+ *    the depth on their own.
+ *  - **The easing is the site's**, `cubic-bezier(0.16, 1, 0.3, 1)`, not
+ *    the source's near-identical but different curve, so this moves like
+ *    everything else here.
  */
+
+/** How long a clip holds the middle before the rail advances. */
+const HOLD_MS = 2600;
+
 export default function Playground() {
   return (
     <section id="playground" className="relative py-14 md:py-20">
       <Container>
-        {/* A label and a line, not a second title. This sits below the one
-            big statement at the top of /fun, and when every section carried
-            its own badge and serif heading the page read as four openings
-            stacked on each other rather than one page. */}
+        {/* The heading now carries at the section's own size rather than
+            the one below it. At h3 it read as a caption for the rail; the
+            rail is the section, and this is its title. */}
         <div className="border-ink/[0.08] flex flex-wrap items-start justify-between gap-6 border-t pt-10">
           <div>
-            <h2 className={TYPE.h3}>
+            <h2 className={TYPE.h2}>
               {p.title} <span className="text-clay italic">{p.titleAccent}</span>
             </h2>
           </div>
@@ -44,9 +54,9 @@ export default function Playground() {
               src={p.sticker}
               alt=""
               aria-hidden
-              width={96}
-              height={96}
-              className="h-[56px] w-auto shrink-0 -rotate-6"
+              width={160}
+              height={160}
+              className="h-[88px] w-auto shrink-0 -rotate-6 md:h-[104px]"
             />
             <p className={`${TYPE.small} max-w-sm`}>
               {p.blurbBefore}
@@ -57,146 +67,119 @@ export default function Playground() {
             </p>
           </div>
         </div>
-
-        <MotionStrip />
       </Container>
+
+      <MotionRail />
     </section>
   );
 }
 
-/** The gap between clips once there is more than one. */
-const GAP = 28;
-
 /**
- * The strip's shared height, by breakpoint. Panels take their width from
- * it and from their own ratio, so nothing is cropped and nothing is boxed.
+ * Where each card sits, by its distance from the focused one.
+ *
+ * Offsets are fractions of the card rather than fixed pixels, so the whole
+ * arrangement holds its proportions from a phone to a wide desktop instead
+ * of needing a second set of numbers per breakpoint.
  */
-const STRIP_H = "h-[180px] sm:h-[260px] lg:h-[380px]";
-
-/** The same numbers, for working out how wide a run comes out. */
-const stripHeight = (w: number) => (w >= 1024 ? 380 : w >= 640 ? 260 : 180);
-
-/** A clip's `aspect` as a number, for the same sum. */
-const ratio = (clip: (typeof p.clips)[number]) => {
-  const [w, h] = clip.aspect.split("/").map((n) => parseFloat(n));
-  return h ? w / h : 16 / 9;
+const SLOTS: Record<number, { x: string; y: number; scale: number; opacity: number }> = {
+  [-2]: { x: "calc(var(--far) * -1)", y: 0.103, scale: 0.52, opacity: 0 },
+  [-1]: { x: "calc(var(--near) * -1)", y: 0.191, scale: 0.6, opacity: 1 },
+  0: { x: "0px", y: -0.029, scale: 1, opacity: 1 },
+  1: { x: "var(--near)", y: -0.191, scale: 0.6, opacity: 1 },
+  2: { x: "var(--far)", y: -0.103, scale: 0.52, opacity: 0 },
 };
 
-function MotionStrip() {
+function MotionRail() {
   const ref = useRef<HTMLDivElement>(null);
   const load = useNearViewport(ref);
-  const single = p.clips.length < 2;
+  const clips = p.clips;
+  const total = clips.length;
+  const [active, setActive] = useState(0);
 
   /**
-   * How many times the list repeats inside one run.
-   *
-   * A run has to be wider than the window or the loop shows bare page
-   * before it comes round. Measured from the clips' own widths at the
-   * strip's height, since they are no longer all the same shape. With five
-   * clips this is 1 on any screen, and every extra repeat would be another
-   * heavy clip decoding for nobody.
+   * How far a card is from the focused one, as a signed number that wraps.
+   * Card 0 is one step *after* the last card, not `total - 1` steps before.
    */
-  const [repeats, setRepeats] = useState(1);
+  const distance = useCallback(
+    (index: number) => {
+      let diff = (index - active + total) % total;
+      if (diff > total / 2) diff -= total;
+      return diff;
+    },
+    [active, total],
+  );
+
+  /**
+   * Advances on a timer, which skips a turn while a pointer is over the
+   * rail or a card has focus. A carousel that keeps moving under the thing
+   * someone is trying to look at or click is the whole reason carousels
+   * have a bad name.
+   *
+   * The hold is asked for on each tick rather than tracked as state fed by
+   * enter and leave handlers. Those have to arrive in pairs, and a missed
+   * leave, which is what a pointer going straight from the rail to outside
+   * the window produces, leaves the rail stopped for the rest of the
+   * session. Measured that happening before this went in. Reading the
+   * state at the moment it matters cannot get stuck.
+   */
   useEffect(() => {
-    if (single) return;
-    const fit = () => {
-      const h = stripHeight(window.innerWidth);
-      const runWidth = p.clips.reduce((sum, c) => sum + h * ratio(c) + GAP, 0);
-      setRepeats(Math.max(1, Math.ceil(window.innerWidth / runWidth)));
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [single]);
-
-  // One clip is the rail itself: it lies open on the page and loops, which
-  // is what it did before any of this. There is nothing to scroll past.
-  if (single) {
-    return (
-      <div
-        ref={ref}
-        className="relative mt-12 md:mt-16"
-        style={{ aspectRatio: p.clips[0].aspect }}
-      >
-        <Clip clip={p.clips[0]} load={load} feather />
-      </div>
-    );
-  }
-
-  const run = Array.from({ length: repeats }, () => p.clips).flat();
+    if (!load) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      const el = ref.current;
+      if (el && (el.matches(":hover") || el.contains(document.activeElement))) {
+        return;
+      }
+      setActive((i) => (i + 1) % total);
+    }, HOLD_MS);
+    return () => window.clearInterval(id);
+  }, [load, total]);
 
   return (
     <div
       ref={ref}
-      // `group` so hovering anywhere holds the strip still, which is the
-      // only way to watch a clip properly while it is moving.
-      className={`group relative mt-12 overflow-hidden md:mt-16 ${STRIP_H}`}
+      // The rail runs past the container's edges, so the cards waiting
+      // their turn are cut off by the page rather than by a box.
+      className="relative mt-12 flex items-center justify-center overflow-hidden md:mt-16 [--card:62vw] [--far:92vw] [--near:46vw] sm:[--card:300px] sm:[--far:580px] sm:[--near:308px] lg:[--card:340px] lg:[--far:680px] lg:[--near:350px]"
+      style={{ height: "calc(var(--card) * 1.5)" }}
     >
-      {/*
-        The ordinary CSS loop, the site's third use of it after the
-        testimonials and the About reel: two identical runs in a track, the
-        track animated to translateX(-50%), so the end of a cycle is exactly
-        where the last one began. No measuring, no reset, no seam.
+      {clips.map((clip, index) => {
+        const diff = distance(index);
+        const slot = SLOTS[diff];
+        const focused = diff === 0;
+        const reachable = Math.abs(diff) <= 1;
 
-        The gap lives inside each run with matching trailing padding. On the
-        track it would make the two runs unequal widths, and -50% would land
-        mid-clip and jump once a cycle.
-      */}
-      <div
-        className="animate-marquee flex h-full w-max group-hover:[animation-play-state:paused]"
-        style={{ animationDuration: `${run.length * 14}s` }}
-      >
-        <Run clips={run} load={load} repeated={repeats > 1} />
-        <Run clips={run} load={load} repeated={repeats > 1} hidden />
-      </div>
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-white to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-[8%] bg-gradient-to-l from-white to-transparent"
-      />
-    </div>
-  );
-}
-
-function Run({
-  clips,
-  load,
-  repeated,
-  hidden = false,
-}: {
-  clips: typeof p.clips;
-  load: boolean;
-  /** Whether the same clip appears more than once in a run. */
-  repeated: boolean;
-  /** The second copy. Identical to the eye, invisible to a screen reader. */
-  hidden?: boolean;
-}) {
-  return (
-    <div
-      aria-hidden={hidden || undefined}
-      className="flex h-full shrink-0"
-      style={{ gap: GAP, paddingRight: GAP }}
-    >
-      {clips.map((clip, i) => (
-        // Full height, and whatever width that clip's own ratio asks for.
-        // Nothing is cropped to a common frame and nothing is letterboxed
-        // inside one: a portrait clip is simply a narrow panel.
-        <div
-          key={`${clip.src}-${i}`}
-          className="h-full shrink-0"
-          style={{ aspectRatio: clip.aspect }}
-        >
-          <Clip
-            clip={clip}
-            load={load}
-            offset={repeated ? i / clips.length : 0}
-          />
-        </div>
-      ))}
+        return (
+          <button
+            key={clip.src}
+            type="button"
+            // Only the three cards you can actually see are reachable; the
+            // two parked at zero opacity would otherwise be tab stops
+            // leading nowhere.
+            tabIndex={reachable ? 0 : -1}
+            aria-hidden={reachable ? undefined : true}
+            aria-current={focused}
+            aria-label={clip.label}
+            onClick={() => setActive(index)}
+            onFocus={() => setActive(index)}
+            style={{
+              width: "var(--card)",
+              height: "var(--card)",
+              zIndex: focused ? 4 : Math.abs(diff) === 1 ? 2 : 1,
+              opacity: slot ? slot.opacity : 0,
+              transform: slot
+                ? `translateX(${slot.x}) translateY(calc(var(--card) * ${slot.y})) scale(${slot.scale})`
+                : "scale(0.4)",
+              transitionTimingFunction: `cubic-bezier(${EASE.join(",")})`,
+            }}
+            className={`border-ink/[0.08] rounded-cards absolute block overflow-hidden border bg-white p-0 transition-[transform,opacity] duration-[850ms] ${
+              reachable ? "cursor-pointer" : "pointer-events-none"
+            }`}
+          >
+            <Clip clip={clip} load={load} playing={reachable} />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -204,74 +187,41 @@ function Run({
 function Clip({
   clip,
   load,
-  offset = 0,
-  feather = false,
+  playing,
 }: {
   clip: (typeof p.clips)[number];
   load: boolean;
-  /** Fades the clip's own edges into the page. The lone rail only. */
-  feather?: boolean;
-  /**
-   * Where in the clip this copy starts, as a fraction of its duration.
-   *
-   * Only used where the same clip appears more than once in a run. Copies
-   * all starting together are a wall of identical frames moving in
-   * lockstep, which reads as a bug rather than as a reel.
-   */
-  offset?: number;
+  /** Only the focused card and its neighbours run. */
+  playing: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
 
-  return (
-    <div className="relative h-full">
-      <video
-        ref={video}
-        onLoadedMetadata={() => {
-          const el = video.current;
-          if (!el || !offset || !el.duration || !isFinite(el.duration)) return;
-          el.currentTime = el.duration * offset;
-        }}
-        // `src` only once the strip is near; the poster renders either way.
-        {...(load ? { src: clip.src } : {})}
-        poster={clip.poster}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="none"
-        aria-label={clip.label}
-        // `contain`, not `cover`. The box is already the clip's own ratio,
-        // so the two agree; `contain` is the guard that a clip whose file
-        // is swapped for a differently shaped one gets fitted rather than
-        // silently cropped.
-        className="block h-full w-full object-contain"
-      />
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !load) return;
+    if (playing) {
+      // Rejected when the browser declines to autoplay. Nothing to do
+      // about it and nothing breaks: the poster stays up.
+      void el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }, [playing, load]);
 
-      {feather ? (
-        <>
-          {/* Only on the lone full-width rail. Feathering every panel in a
-              strip fades the edge of each card, which reads as a render
-              fault rather than as the clip sitting on the page.
-              Pointer-events off, or the fades would swallow hover. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-white to-transparent"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-t from-white to-transparent"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-white to-transparent"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 w-[8%] bg-gradient-to-l from-white to-transparent"
-          />
-        </>
-      ) : null}
-    </div>
+  return (
+    <video
+      ref={video}
+      {...(load ? { src: clip.src } : {})}
+      poster={clip.poster}
+      loop
+      muted
+      playsInline
+      preload="none"
+      aria-hidden
+      // `cover` is the whole trick: whatever shape the export is, the
+      // square frame takes the middle of it and the rail stays uniform.
+      className="block h-full w-full object-cover object-center"
+    />
   );
 }
 
@@ -279,11 +229,11 @@ function Clip({
  * True once the element is within a screen or so of the viewport.
  *
  * The clips are heavy, so nothing is fetched until then. Geometry decides
- * it and the observer is a second opinion: an observer that reports a false
- * negative would leave the posters up for good. The geometry check also
- * repeats on scroll, because running it once at mount, while the section is
- * still far away, leaves the observer as the only thing that can ever start
- * the clips.
+ * it and the observer is a second opinion: an observer that reports a
+ * false negative would leave the posters up for good. The geometry check
+ * also repeats on scroll, because running it once at mount, while the
+ * section is still far away, leaves the observer as the only thing that
+ * can ever start the clips.
  */
 function useNearViewport(ref: React.RefObject<HTMLElement | null>) {
   const [load, setLoad] = useState(
@@ -302,9 +252,12 @@ function useNearViewport(ref: React.RefObject<HTMLElement | null>) {
       setLoad(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting || near()) setLoad(true);
-    }, { rootMargin: `${MARGIN}px 0px` });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting || near()) setLoad(true);
+      },
+      { rootMargin: `${MARGIN}px 0px` },
+    );
     io.observe(el);
     const check = () => {
       if (near()) setLoad(true);

@@ -706,43 +706,39 @@ export const playground = {
    * A `poster` has to be frame 0 of its own clip, not a chosen frame, or
    * the clip visibly jumps the moment playback starts.
    *
-   * `aspect` is the clip's own ratio, and the strip sizes each panel from
-   * it. These are not all the same shape: the arm wrestle is portrait, the
-   * Flipkart logo is square, the rest are 16:9. Forcing them into one frame
-   * would either crop the portrait one to a strip of its own middle or sit
-   * it in a tall letterbox, so instead every panel is as wide as its clip
-   * wants to be at the strip's shared height.
+   * No aspect ratio is recorded, because the rail does not need one: every
+   * clip is cropped to a square from its centre, so an export of any shape
+   * drops in unchanged. The cost is the edges, so a clip whose subject
+   * sits off-centre wants re-framing before it goes here.
+   *
+   * **Five is the minimum.** The rail has five positions and fills them by
+   * modulo, so with fewer clips one would have to be in two places at once.
    */
   clips: [
     {
       src: "/work/playground/animation-rail.webm",
       poster: "/work/playground/animation-rail-poster.webp",
       label: "Interface motion reel",
-      aspect: "1280 / 720",
     },
     {
       src: "/work/playground/tabby-run.mp4",
       poster: "/work/playground/tabby-run-poster.webp",
       label: "Tabby run cycle",
-      aspect: "1920 / 1080",
     },
     {
       src: "/work/playground/arm-wrestle.mp4",
       poster: "/work/playground/arm-wrestle-poster.webp",
       label: "Arm wrestle animation",
-      aspect: "1080 / 1920",
     },
     {
       src: "/work/playground/flipkart-minutes.mp4",
       poster: "/work/playground/flipkart-minutes-poster.webp",
       label: "Flipkart Minutes logo animation",
-      aspect: "1080 / 1080",
     },
     {
       src: "/work/playground/football-loader.mp4",
       poster: "/work/playground/football-loader-poster.webp",
       label: "Football loader",
-      aspect: "1920 / 1080",
     },
   ],
 };
