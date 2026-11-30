@@ -39,17 +39,26 @@ export default function Playground() {
   return (
     <section id="playground" className="relative py-14 md:py-20">
       <Container>
-        {/* The heading now carries at the section's own size rather than
-            the one below it. At h3 it read as a caption for the rail; the
-            rail is the section, and this is its title. */}
-        <div className="border-ink/[0.08] flex flex-wrap items-start justify-between gap-6 border-t pt-10">
-          <div>
-            <h2 className={TYPE.h2}>
-              {p.title} <span className="text-clay italic">{p.titleAccent}</span>
-            </h2>
-          </div>
+        {/*
+          Three things on one line, so they share a centre line.
 
-          <div className="flex items-start gap-5">
+          They used to hang off a shared top edge, which is the wrong
+          reference when the three are 44px, 104px and two lines of 14px
+          tall: the heading sat high, the sticker dangled well below the
+          sentence it belongs to, and nothing in the row agreed with
+          anything else. Centring is the only alignment that reads as
+          deliberate across heights that different.
+
+          The rule above this is gone too. The section already has the
+          site's standard spacing above it, and the rule was drawing a
+          second, harder division on top of that.
+        */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-8">
+          <h2 className={TYPE.h2}>
+            {p.title} <span className="text-clay italic">{p.titleAccent}</span>
+          </h2>
+
+          <div className="flex items-center gap-5">
             <img
               src={p.sticker}
               alt=""
