@@ -368,7 +368,17 @@ function ProjectPanel({
           {[item.role, item.year].filter(Boolean).join(" · ")}
         </p>
 
-        <LiquidButton to={`/work/${item.slug}`} size="sm" className="mt-5">
+        {/* Solid, not the site's default outline. Each card sits on its
+            project's own pale tint, and an outlined button on a tint is
+            two near-whites with a hairline between them: the one thing
+            asking to be clicked was the quietest thing on the card. The
+            icon takes `currentColor`, so it turns with the label. */}
+        <LiquidButton
+          to={`/work/${item.slug}`}
+          size="sm"
+          tone="solid"
+          className="mt-5"
+        >
           Explore project
           <ArrowUpRightIcon />
         </LiquidButton>
