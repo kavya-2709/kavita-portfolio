@@ -461,6 +461,7 @@ export const selectedWork = [
   {
     index: "01",
     slug: "clean4wheels",
+    logo: "/work/clean4wheels/logo.svg",
     category: "Booking platform",
     /** The one thing this project was really about, and why. */
     keyword: "trust",
@@ -495,6 +496,11 @@ export const selectedWork = [
   {
     index: "02",
     slug: "intelgrader",
+    /**
+     * No mark for this one yet, so the tag shows the name instead.
+     * Drop a file in here and it becomes a logo like the rest.
+     */
+    logo: "",
     /**
      * Not "marketing site". This was a revamp of the product itself, and
      * calling it a landing page undersold it to the one reader who matters.
@@ -539,6 +545,7 @@ export const selectedWork = [
   {
     index: "03",
     slug: "housing",
+    logo: "/work/housing-chats/housing-com-logo.png",
     category: "Property · Self-directed",
     /** The one thing this project was really about, and why. */
     keyword: "privacy",
@@ -572,6 +579,7 @@ export const selectedWork = [
   {
     index: "04",
     slug: "niopractice",
+    logo: "/work/nio/logo.svg",
     category: "EdTech · Exam prep",
     /** The one thing this project was really about, and why. */
     keyword: "focus",

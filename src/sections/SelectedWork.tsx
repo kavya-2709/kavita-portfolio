@@ -160,11 +160,22 @@ export default function SelectedWork() {
 
       <div
         ref={pinRef}
-        className="relative mt-10 md:mt-14"
+        className="relative mt-4 md:mt-6"
         style={pinned ? { height: `${total * PER_CARD_VH}vh` } : undefined}
       >
         <div
-          className={pinned ? "sticky top-0 flex h-screen items-center" : ""}
+          /*
+            Centred in the viewport, but biased upward by the bottom
+            padding. Dead centre put the tag 204px below the heading at
+            1440x900, which is most of the gap and all of it slack: 56 from
+            this block's own margin and 148 from the centring. The padding
+            takes a chunk out of the box being centred in, so the block
+            sits higher without being pinned to a fixed offset that a
+            shorter window could not honour.
+          */
+          className={
+            pinned ? "sticky top-0 flex h-screen items-center pb-[5.5rem]" : ""
+          }
         >
           <Container>
             {pinned ? <KeywordTag active={active} /> : null}
@@ -236,9 +247,20 @@ function KeywordTag({ active }: { active: number }) {
           <span className="font-geist text-body-sm text-ink bg-mist-gray rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold">
             {item.keyword}
           </span>
-          <span className="font-geist text-body-sm text-graphite">
-            {item.meta}
-          </span>
+          {item.logo ? (
+            // One height for every mark, width left to the artwork. Setting
+            // both would squash whichever logo is not the shape of the box,
+            // and these run from 2:1 to nearly 7:1.
+            <img
+              src={item.logo}
+              alt={item.meta}
+              className="h-6 w-auto max-w-[10rem] object-contain object-left"
+            />
+          ) : (
+            <span className="font-geist text-body-sm text-graphite">
+              {item.meta}
+            </span>
+          )}
         </span>
       ))}
     </div>
@@ -265,6 +287,8 @@ function ProjectPanel({
       // stop and a CTA nobody can see.
       inert={pinned && !live}
       aria-hidden={pinned && !live}
+      // No heading on the card any more, so it needs a name of its own.
+      aria-label={item.meta}
       className={`border-ink/[0.08] rounded-cards grid gap-8 border p-7 sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:p-11 ${
         theme.surface
       } ${
@@ -291,11 +315,27 @@ function ProjectPanel({
       */}
       <div>
         {/* Unpinned there is no shared tag above the stack, so each card
-            carries its own, exactly as the Fun cards do. */}
+            carries its own: the word and the mark together, the same pair
+            the tag shows. Without the mark a card here would say only
+            "trust", which is the half that does not tell you whose work
+            you are looking at. */}
         {pinned ? null : (
-          <p className="font-geist text-body-sm text-ink bg-mist-gray mb-5 inline-block rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold">
-            {item.keyword}
-          </p>
+          <div className="mb-5 flex items-center gap-3">
+            <span className="font-geist text-body-sm text-ink bg-mist-gray rounded-[1.75rem] rounded-bl-[0.5rem] px-5 py-2.5 font-semibold">
+              {item.keyword}
+            </span>
+            {item.logo ? (
+              <img
+                src={item.logo}
+                alt={item.meta}
+                className="h-6 w-auto max-w-[10rem] object-contain object-left"
+              />
+            ) : (
+              <span className="font-geist text-body-sm text-graphite">
+                {item.meta}
+              </span>
+            )}
+          </div>
         )}
 
         <div className="font-geist text-body-sm text-graphite/70 flex items-center gap-3">
@@ -304,9 +344,12 @@ function ProjectPanel({
           <span>{item.category}</span>
         </div>
 
-        <h3 className={`${TYPE.h3} mt-5`}>{item.meta}</h3>
-        {/* The one line doing any persuading. */}
-        <p className={`${TYPE.h2} mt-2`}>{item.headline}</p>
+        {/* The one line doing any persuading. The brand name used to sit
+            above it and is now in the tag, which is the better place for
+            it: it belongs to the rail rather than to the card, and saying
+            it twice on one screen made the card's own line the second
+            thing you read. */}
+        <p className={`${TYPE.h2} mt-5`}>{item.headline}</p>
         <p className={`${TYPE.body} mt-5 max-w-prose`}>{item.blurb}</p>
 
         {/* The figures, read at a glance rather than dug out of a sentence. */}
