@@ -15,6 +15,12 @@ export const profile = {
     behance: "https://www.behance.net/kavitayadav21",
     linkedin: "https://www.linkedin.com/in/kavita-yadav-6b1759255/",
     twitter: "https://x.com/CanvasInMotion7",
+    /**
+     * Empty until the profile URL is to hand. The footer skips any social
+     * with no address rather than rendering a tile that goes nowhere, so
+     * filling this in is the only step needed to add the icon.
+     */
+    instagram: "",
     /** Served from `public/`. Opens in a new tab rather than downloading. */
     resume: "/kavita-yadav-resume.pdf",
   },
@@ -460,6 +466,65 @@ export const workIndex = {
 export const selectedWork = [
   {
     index: "01",
+    slug: "intelgrader",
+    logo: "/work/intelgrader/logo.webp",
+    /**
+     * Not "marketing site". This was a revamp of the product itself, and
+     * calling it a landing page undersold it to the one reader who matters.
+     */
+    /** The study's own eyebrow, so the card and the page agree. */
+    category: "EdTech · Website redesign",
+    /** The one thing this project was really about, and why. */
+    keyword: "clarity",
+    detail:
+      "Before: a site spread across pages with no connecting story. After: one page that holds a teacher, a student and a head of school at once.",
+    meta: "Intelgrader",
+    headline: "Redesigning how teachers and students experience AI grading",
+    blurb:
+      "Intelgrader marks handwritten, OMR and printed answer sheets with AI. The redesign turns a site you had to assemble into one page that carries a teacher, a student and a head of school from question to action, and ends in a prototype you can use.",
+    /**
+     * Scope, not impact, and the labels say so. Nothing here has been
+     * measured yet, so both figures are things a reader can check on the
+     * study page itself: the three audiences section 1 defines, and the
+     * prototype every After frame in section 4 was captured from.
+     * Inventing an outcome to make the card rhyme with the others is the
+     * single thing that would undo the section.
+     */
+    /**
+     * Counting the audiences and the prototype was trivia: true, but it
+     * told a reader nothing they would want to click for. These two say
+     * what is actually on the other side of the button — a redesign
+     * argued in pairs against the live site, and a prototype they can
+     * open. Both are still scope rather than outcome, because nothing
+     * here has been measured.
+     */
+    metrics: [
+      { value: "4", label: "Decisions argued side by side against the live site" },
+      { value: "Live", label: "Prototype you can click through, built from the designs" },
+    ],
+    role: "Research, UX, UI and AI prototyping",
+    year: "2026",
+    title: "Redesigning how teachers and students experience AI grading",
+    impact:
+      "One page that carries a reader from what the product is to how it marks a paper, who it is for and how to start, with four before-and-after decisions behind it, a documented design system, and a working prototype the whole case study is captured from.",
+    tags: ["EdTech", "Website redesign", "AI prototyping"],
+    study: true,
+    /**
+     * The before/after composition from the case study's own cover. It
+     * says what the project was in one frame, which a screenshot of the
+     * finished page cannot: the card now shows the change, not the
+     * result.
+     */
+    cover: "/work/intelgrader/cover.webp",
+    coverAlt:
+      "The Intelgrader home page before and after the redesign, labelled confusing and cluttered against clear and user-focused",
+    hero: "/work/intelgrader/cover.webp",
+    heroAlt:
+      "The Intelgrader home page before and after the redesign",
+    shots: [] as { src: string; alt: string }[],
+  },
+  {
+    index: "02",
     slug: "clean4wheels",
     logo: "/work/clean4wheels/logo.svg",
     category: "Booking platform",
@@ -468,7 +533,7 @@ export const selectedWork = [
     detail:
       "Nine booking steps cut to five, and 70% of the manual coordination replaced by one view that the customer, the valet and the manager all read from.",
     meta: "Clean4Wheels",
-    headline: "From nine steps to five, with nothing lost in between",
+    headline: "Designed a connected service ecosystem for customer, valet and manager",
     blurb:
       "Clean4Wheels sends a valet to your door to clean your car, across three apps that never agreed with each other. Booking is now five steps instead of nine, and the customer, the valet and the manager all watch the same job move.",
     /** Both figures are from the Clean4Wheels case study. */
@@ -494,51 +559,6 @@ export const selectedWork = [
     ],
   },
   {
-    index: "02",
-    slug: "intelgrader",
-    logo: "/work/intelgrader/logo.webp",
-    /**
-     * Not "marketing site". This was a revamp of the product itself, and
-     * calling it a landing page undersold it to the one reader who matters.
-     */
-    category: "EdTech · Product revamp",
-    /** The one thing this project was really about, and why. */
-    keyword: "clarity",
-    detail:
-      "Before: eight disconnected pages. After: one answer sheet followed from the teacher who marks it, to the student, to the school, to a parent’s phone.",
-    meta: "Intelgrader",
-    headline: "What if one marked paper reached everyone waiting on it?",
-    blurb:
-      "Intelgrader marks school answer sheets in minutes instead of evenings. The revamp follows a single paper the whole way, from the teacher who marks it to the student, the school and a parent's phone, with a design system underneath it.",
-    /**
-     * Scope, not impact, and the labels say so. This one shipped as a demo
-     * and has no measured outcome yet; inventing one to make the card rhyme
-     * with the others is the single thing that would undo the section.
-     */
-    metrics: [
-      { value: "8", label: "Screens, designed and built end to end" },
-      { value: "1", label: "Design system, documented for handoff" },
-    ],
-    role: "Product design, system and handoff",
-    year: "",
-    title: "Redesigning Intelgrader, one paper at a time",
-    impact:
-      "One landing page that follows a single answer sheet from teacher to student to school and on to a parent's phone, plus About, Pricing, a time-saved calculator, role-first sign-in, Contact and legal pages. Delivered as a working eight-page demo with a design system and handoff.",
-    tags: ["EdTech", "Product revamp", "Design system"],
-    /**
-     * The study page is still the generic scaffold rather than a written
-     * case study, but it renders the project properly and the card needs
-     * the same action as every other card. Kavita chose it over leaving
-     * this one button missing.
-     */
-    study: true,
-    cover: "/work/intelgrader.webp",
-    coverAlt: "The Intelgrader landing page",
-    hero: "/work/intelgrader.webp",
-    heroAlt: "The Intelgrader landing page",
-    shots: [] as { src: string; alt: string }[],
-  },
-  {
     index: "03",
     slug: "housing",
     logo: "/work/housing-chats/housing-com-logo.png",
@@ -548,7 +568,7 @@ export const selectedWork = [
     detail:
       "Renters were giving a phone number to a stranger just to ask about a flat. Two days to design a way to talk that nobody has to opt out of.",
     meta: "Housing.com",
-    headline: "What if asking about a flat cost you nothing?",
+    headline: "Revamping key UI flows to elevate user engagement with an in-app chat experience",
     blurb:
       "On Housing.com a renter traded their phone number for one question, then fielded calls at work for weeks. The reworked flow puts the property details before the contact and keeps the whole conversation inside the app.",
     /** A self-directed concept, so the figures are scope and say so. */
@@ -582,7 +602,7 @@ export const selectedWork = [
     detail:
       "Subject selection rebuilt so a custom test takes fewer decisions, cutting drop-offs by 35% before a student reaches the first question.",
     meta: "NioPractice",
-    headline: "Starting a test now takes fewer decisions than finishing one",
+    headline: "Designed a GATE prep experience that makes student-centric practice more engaging",
     blurb:
       "NioPractice is GATE and JEE prep built on custom practice tests, and building one used to be the hard part. Subject selection and test creation were rebuilt around fewer choices, so a student reaches question one while they still want to answer it.",
     /** Drop-offs from the NioPractice study; completion from the CV. */
@@ -731,11 +751,6 @@ export const playground = {
       src: "/work/playground/tabby-run.mp4",
       poster: "/work/playground/tabby-run-poster.webp",
       label: "Tabby run cycle",
-    },
-    {
-      src: "/work/playground/arm-wrestle.mp4",
-      poster: "/work/playground/arm-wrestle-poster.webp",
-      label: "Arm wrestle animation",
     },
     {
       src: "/work/playground/flipkart-minutes.mp4",

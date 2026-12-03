@@ -20,8 +20,12 @@ export const clean4Wheels = {
     "https://www.figma.com/proto/BTNwIUMJRvUMms43gM60bm/Clean4Wheels?node-id=449-44158&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=449%3A44158&page-id=23%3A2",
   tags: ["UX design", "Service design"],
   client: "Clean4Wheels",
+  /** Sits opposite the client mark in the hero, as on every study.
+      Same words as this project's card on the Work page. */
+  eyebrow: "Booking platform · 2025",
   logo: "/work/clean4wheels/logo.svg",
-  title: "Designed a connected service ecosystem for customer, valet and manager",
+  title:
+    "Designed a connected service ecosystem for customer, valet and manager",
   /**
    * The through-line, stated before anything else. Without it the argument
    * only assembles itself around the halfway mark, and most readers do not
@@ -101,7 +105,10 @@ export const clean4Wheels = {
       { name: "Booking", note: "Customer initiates a service booking" },
       { name: "Manager", note: "Manager oversees the operational workflow" },
       { name: "Valet", note: "Valet receives task and executes service" },
-      { name: "Verification", note: "Proof collection and service quality check" },
+      {
+        name: "Verification",
+        note: "Proof collection and service quality check",
+      },
       { name: "Retention", note: "Final stage ensuring customer loyalty" },
     ],
     quote:
@@ -137,7 +144,8 @@ export const clean4Wheels = {
         title: "Liability risk and verification fragmentation",
         body: "Valets relied on fragmented communication and manual reporting to complete daily tasks.",
         pain: "High risk of data loss and inconsistent service quality.",
-        opportunity: "Native field app with guided checklists and photo uploads.",
+        opportunity:
+          "Native field app with guided checklists and photo uploads.",
         impact: "100% data integrity",
       },
       {
@@ -174,15 +182,18 @@ export const clean4Wheels = {
       roles: [
         {
           role: "Founder",
-          focus: "Business objectives, customer pain points, operational priorities",
+          focus:
+            "Business objectives, customer pain points, operational priorities",
         },
         {
           role: "CTO",
-          focus: "System architecture, implementation constraints, product limitations",
+          focus:
+            "System architecture, implementation constraints, product limitations",
         },
         {
           role: "Operations team",
-          focus: "Daily workflow challenges, coordination issues, reporting practices",
+          focus:
+            "Daily workflow challenges, coordination issues, reporting practices",
         },
       ],
       findings: [
@@ -345,26 +356,32 @@ export const clean4Wheels = {
       },
       {
         label: "Insight 02",
-        title: "Managers could not see what was happening in the field at any given time",
+        title:
+          "Managers could not see what was happening in the field at any given time",
         action: "Build a real-time operational visibility layer for managers.",
         sources: ["Workflow"],
       },
       {
         label: "Insight 04",
-        title: "Valets had no structured way to log attendance or report completion",
-        action: "Create structured task and verification workflows for field teams.",
+        title:
+          "Valets had no structured way to log attendance or report completion",
+        action:
+          "Create structured task and verification workflows for field teams.",
         sources: ["Workflow", "Ops"],
       },
       {
         label: "Insight 05",
-        title: "No product in the market offers proof that a service was completed",
+        title:
+          "No product in the market offers proof that a service was completed",
         action: "Establish verification as a first-class product feature.",
         sources: ["Benchmark"],
       },
       {
         label: "Insight 06",
-        title: "Retention relied on service quality, but trust broke at the visibility layer",
-        action: "Close the loop, connecting service execution to customer awareness.",
+        title:
+          "Retention relied on service quality, but trust broke at the visibility layer",
+        action:
+          "Close the loop, connecting service execution to customer awareness.",
         sources: ["Stakeholder", "Heuristic"],
       },
     ],
@@ -387,7 +404,8 @@ export const clean4Wheels = {
         why: "First impressions shape the rest of the journey. Reducing the opening ask to one decision removes early cognitive load.",
         decision:
           "A dedicated first step using recognition over recall: brand, then model, then registration, selected progressively.",
-        outcome: "Cleaner task focus. A stronger foundation for each subsequent step.",
+        outcome:
+          "Cleaner task focus. A stronger foundation for each subsequent step.",
       },
       {
         n: "02",
@@ -396,7 +414,8 @@ export const clean4Wheels = {
         why: "Repeated manual entry is a known retention killer. Every second of unnecessary effort increases drop-off probability.",
         decision:
           "Saved locations with a primary address concept, and smart autocomplete for new entries.",
-        outcome: "60% less address entry effort. Returning users complete in one tap.",
+        outcome:
+          "60% less address entry effort. Returning users complete in one tap.",
       },
       {
         n: "03",
@@ -414,7 +433,8 @@ export const clean4Wheels = {
         why: "Showing unavailability builds trust. Hiding it creates post-booking frustration when slots are rejected.",
         decision:
           "A time-aware slot picker showing real availability. Blocked slots are displayed rather than hidden, so honesty builds trust.",
-        outcome: "Eliminated post-submission slot conflicts. Raised scheduling confidence.",
+        outcome:
+          "Eliminated post-submission slot conflicts. Raised scheduling confidence.",
       },
       {
         n: "05",
@@ -507,7 +527,8 @@ export const clean4Wheels = {
     items: [
       {
         n: "01",
-        title: "Scope expansion requires stakeholder confidence, not just research",
+        title:
+          "Scope expansion requires stakeholder confidence, not just research",
         body: "Reframing a website redesign into a full service ecosystem redesign required demonstrating business value through early research evidence. Stakeholders supported expansion when the reasoning was grounded in operational data, not assumptions.",
       },
       {

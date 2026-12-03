@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Container } from "../ui";
 import { TYPE } from "../../lib/type";
 import { LiquidButton } from "../LiquidButton";
-import { ArrowUpRightIcon, ExternalIcon, PlayIcon } from "../icons";
+import { ExternalIcon, PlayIcon } from "../icons";
 import { explorations as copy } from "../../lib/content";
 
 /**
@@ -25,7 +25,6 @@ import { explorations as copy } from "../../lib/content";
  */
 export default function Explorations({
   as = "h1",
-  more = false,
 }: {
   /**
    * The statement is the page title on /fun, so it is an h1 there. On the
@@ -34,7 +33,6 @@ export default function Explorations({
    */
   as?: "h1" | "h2";
   /** Shows a way through to /fun. Only wanted where this is an excerpt. */
-  more?: boolean;
 }) {
   const Heading = as;
   /**
@@ -62,12 +60,6 @@ export default function Explorations({
               </span>
             </Heading>
             <p className={`${TYPE.body} mt-6`}>{copy.lead}</p>
-            {more ? (
-              <LiquidButton to="/fun" size="sm" className="mt-6">
-                {copy.moreCta}
-                <ArrowUpRightIcon />
-              </LiquidButton>
-            ) : null}
           </div>
 
             <ul

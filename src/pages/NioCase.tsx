@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { nio as n } from "../lib/content";
 import { Container, EASE } from "../components/ui";
-import { LiquidButton } from "../components/LiquidButton";
-import { ArrowRightIcon } from "../components/icons";
 import { TYPE } from "../lib/type";
 import { themeVars } from "../lib/surfaces";
 import { ProgressRail } from "../components/ProgressRail";
@@ -11,6 +9,8 @@ import { DeviceFrame } from "../components/DeviceFrame";
 import {
   Card,
   Eyebrow,
+  Learnings,
+  NextCaseStudy,
   Glance,
   Head,
   Rise,
@@ -74,7 +74,10 @@ function PainChart({ chart }: { chart: typeof n.research.chart }) {
         <div className="min-w-0 flex-1">
           {/* plot: gridlines behind, bars in front */}
           <div className="relative h-[260px] md:h-[320px]">
-            <div aria-hidden className="absolute inset-0 flex flex-col justify-between">
+            <div
+              aria-hidden
+              className="absolute inset-0 flex flex-col justify-between"
+            >
               {chart.ticks.map((t) => (
                 <span key={t} className="bg-ink/[0.06] h-px w-full" />
               ))}
@@ -83,7 +86,10 @@ function PainChart({ chart }: { chart: typeof n.research.chart }) {
 
             <ul className="relative flex h-full items-end gap-3 sm:gap-6 md:gap-10">
               {chart.groups.map((g) => (
-                <li key={g.label} className="flex h-full flex-1 items-end justify-center gap-1.5 sm:gap-2.5">
+                <li
+                  key={g.label}
+                  className="flex h-full flex-1 items-end justify-center gap-1.5 sm:gap-2.5"
+                >
                   {chart.series.map((s, i) => {
                     const v = g[s.key as "ansh" | "sameera"];
                     return (
@@ -126,10 +132,22 @@ function PainChart({ chart }: { chart: typeof n.research.chart }) {
 
 export default function NioCase() {
   const rail = [
-    { id: `section-${n.challenge.n}`, n: n.challenge.n, label: n.challenge.eyebrow },
-    { id: `section-${n.research.n}`, n: n.research.n, label: n.research.eyebrow },
+    {
+      id: `section-${n.challenge.n}`,
+      n: n.challenge.n,
+      label: n.challenge.eyebrow,
+    },
+    {
+      id: `section-${n.research.n}`,
+      n: n.research.n,
+      label: n.research.eyebrow,
+    },
     { id: `section-${n.screens.n}`, n: n.screens.n, label: n.screens.eyebrow },
-    { id: `section-${n.learnings.n}`, n: n.learnings.n, label: n.learnings.eyebrow },
+    {
+      id: `section-${n.learnings.n}`,
+      n: n.learnings.n,
+      label: n.learnings.eyebrow,
+    },
   ];
   return (
     <>
@@ -138,7 +156,7 @@ export default function NioCase() {
         {/* ---------------------------------------------------------- hero */}
         <Container>
           <Link
-            to="/work"
+            to="/#work"
             className="font-geist text-body-sm text-graphite hover:text-ink transition-colors"
           >
             ← Selected works
@@ -161,23 +179,29 @@ export default function NioCase() {
               ))}
             </div>
 
-            <div className="mt-10 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+            {/* Client mark on its own line with the project's label
+                opposite it, then the headline running the full column
+                width. It used to sit in a 220px side column, which pushed
+                every title in from the left edge while the tags above and
+                the facts below started flush, so nothing in the hero
+                shared a left margin. */}
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
               <img
                 src={n.logo}
                 alt={`${n.client} logo`}
                 width={192}
                 height={96}
-                className="h-[56px] w-auto self-start object-contain object-left"
+                className="h-[56px] w-auto object-contain object-left"
               />
-              <div>
-                <h1 className={`${TYPE.h1} max-w-4xl`}>
-                  {n.title}
-                </h1>
-                <p className="font-geist text-body-lg text-graphite mt-6 max-w-2xl">
-                  {n.deck}
-                </p>
-              </div>
+              <span className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
+                {n.eyebrow}
+              </span>
             </div>
+
+            <h1 className={`${TYPE.h1} mt-10 max-w-5xl`}>{n.title}</h1>
+            <p className="font-geist text-body-lg text-graphite mt-6 max-w-4xl">
+              {n.deck}
+            </p>
 
             <dl className="mt-12 flex flex-wrap gap-x-16 gap-y-6">
               {n.facts.map((f) => (
@@ -337,9 +361,7 @@ export default function NioCase() {
                       <span className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
                         {s.label}
                       </span>
-                      <h3 className={`${TYPE.h3} mt-3`}>
-                        {s.title}
-                      </h3>
+                      <h3 className={`${TYPE.h3} mt-3`}>{s.title}</h3>
                       <p className="font-geist text-body text-graphite mt-5">
                         {s.body}
                       </p>
@@ -356,40 +378,19 @@ export default function NioCase() {
           <Container>
             <Rise>
               <Eyebrow n={n.learnings.n}>{n.learnings.eyebrow}</Eyebrow>
-              <h2 className={`${TYPE.h2} mt-5`}>
-                {n.learnings.title}
-              </h2>
+              <h2 className={`${TYPE.h2} mt-5`}>{n.learnings.title}</h2>
               <p className="font-geist text-body-lg text-graphite mt-5 max-w-4xl">
                 {n.learnings.quote}{" "}
-                <span className="text-iris-blue">{n.learnings.quoteAccent}</span>
+                <span className="text-iris-blue">
+                  {n.learnings.quoteAccent}
+                </span>
               </p>
             </Rise>
 
-            <ol className="border-ink/[0.08] mt-10 border-t">
-              {n.learnings.items.map((l, i) => (
-                <Rise key={l.n} delay={i * 0.06}>
-                  <li className="border-ink/[0.08] grid gap-3 border-b py-8 md:grid-cols-[64px_minmax(0,1fr)] md:gap-8">
-                    <span className="font-serif-display text-fog text-heading-sm leading-none">
-                      {l.n}
-                    </span>
-                    <div>
-                      <h3 className="font-geist text-subheading text-ink font-medium">
-                        {l.title}
-                      </h3>
-                      <p className="font-geist text-body text-graphite mt-2 max-w-3xl">
-                        {l.body}
-                      </p>
-                    </div>
-                  </li>
-                </Rise>
-              ))}
-            </ol>
+            <Learnings items={n.learnings.items} />
 
             <Rise className="mt-14">
-              <LiquidButton to="/work">
-                See the other case studies
-                <ArrowRightIcon />
-              </LiquidButton>
+              <NextCaseStudy slug="niopractice" />
             </Rise>
           </Container>
         </section>

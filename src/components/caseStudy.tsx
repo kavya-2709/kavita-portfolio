@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { EASE } from "./ui";
+import { LiquidButton } from "./LiquidButton";
+import { ArrowRightIcon } from "./icons";
+import { selectedWork } from "../lib/content";
 import { TYPE, TYPE_INVERT } from "../lib/type";
 
 /**
@@ -123,6 +126,79 @@ export function Card({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * The button that closes a study: on to the next one, and from the last
+ * one back to the first.
+ *
+ * It replaces "See the other case studies", which sent a reader back to
+ * the index to choose again. Four studies in a fixed order do not need a
+ * chooser between them, and the one thing a reader who has just finished
+ * one wants is the next one.
+ *
+ * The order is `selectedWork`'s, so the loop follows the same sequence as
+ * the cards on the homepage and changing that order here is impossible to
+ * forget. Only entries with a written study are included; anything else
+ * would be a link to a page that does not exist.
+ */
+export function NextCaseStudy({ slug }: { slug: string }) {
+  const studies = selectedWork.filter((w) => w.study);
+  const here = studies.findIndex((w) => w.slug === slug);
+  if (here === -1) return null;
+  const next = studies[(here + 1) % studies.length];
+  if (!next) return null;
+
+  return (
+    <LiquidButton to={`/work/${next.slug}`}>
+      See next case study
+      <ArrowRightIcon />
+    </LiquidButton>
+  );
+}
+
+/**
+ * The numbered takeaways that close every study.
+ *
+ * Each one is a card rather than a row on a hairline rule: the old list
+ * put a small grey numeral in a 64px column against an undifferentiated
+ * run of borders, so four lessons read as a table of contents. A tinted
+ * card with an oversized numeral and a divider gives each lesson its own
+ * object, which is the right weight for the last thing a reader sees.
+ *
+ * Colour comes from the study's own variables, not fixed hexes, so each
+ * one closes in its own tint: `--brand-soft` for the card and `--figure`
+ * for the numeral. `--figure` rather than `--figure-bar`, because the bar
+ * colour is a pale fill on two of the four studies and a numeral set in
+ * it would be close to invisible on the card.
+ */
+export function Learnings({
+  items,
+}: {
+  items: readonly { n: string; title: string; body: string }[];
+}) {
+  return (
+    <ol className="mt-12 space-y-4">
+      {items.map((l, i) => (
+        <Rise key={l.n} delay={i * 0.05}>
+          <li className="rounded-cards border-ink/[0.08] flex items-center gap-6 border bg-[color:var(--brand-soft)] px-7 py-6 md:gap-10 md:px-8">
+            <span
+              className="font-serif-display shrink-0 text-[clamp(2rem,4vw,3rem)] leading-none"
+              style={{ color: "var(--figure)" }}
+            >
+              {l.n}
+            </span>
+            <div className="border-ink/[0.10] border-l pl-6 md:pl-10">
+              <h3 className={TYPE.h3}>{l.title}</h3>
+              <p className="font-geist text-body-sm text-graphite mt-1.5 leading-[1.55]">
+                {l.body}
+              </p>
+            </div>
+          </li>
+        </Rise>
+      ))}
+    </ol>
   );
 }
 

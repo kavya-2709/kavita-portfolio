@@ -87,3 +87,62 @@ export function LinkedInIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Social marks, for the footer row.
+ *
+ * Drawn on the same 24px grid and the same 1.8 stroke as everything
+ * above, rather than dropped in as the official filled brand logos. Five
+ * filled logos in five brand colours next to this site's line glyphs
+ * would read as a sticker sheet; stroked marks keep the footer in one
+ * voice and let the tiles carry the colour.
+ */
+export function XIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...common} className={base(className)}>
+      <path d="M4 4l16 16" />
+      <path d="M20 4L4 20" />
+    </svg>
+  );
+}
+
+export function InstagramIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...common} className={base(className)}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M16.9 7.1v.01" />
+    </svg>
+  );
+}
+
+/** Behance: the Be mark, reduced to its two stacked bowls and the bar. */
+export function BehanceIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...common} className={base(className)}>
+      <path d="M2 6.5h5.2a2.75 2.75 0 0 1 0 5.5H2z" />
+      <path d="M2 12h5.6a2.9 2.9 0 0 1 0 5.8H2z" />
+      <path d="M14.5 7.2h5.8" />
+      <path d="M13.6 14.2h7.8a3.4 3.4 0 0 0-6.8-.6 3.4 3.4 0 0 0 6.1 2.4" />
+    </svg>
+  );
+}
+
+/** A paper plane, for the copy-the-address control. */
+export function SendIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...common} className={base(className)}>
+      <path d="M21.5 3.5L2.5 10.2l7.3 2.9 2.9 7.4z" />
+      <path d="M21.5 3.5L9.8 13.1" />
+    </svg>
+  );
+}
+
+/** Confirmation after the address is copied. */
+export function CheckIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...common} className={base(className)}>
+      <path d="M4.5 12.5l5 5 10-11" />
+    </svg>
+  );
+}

@@ -3,13 +3,15 @@ import { motion } from "framer-motion";
 import { clean4Wheels as c } from "../lib/content";
 import { Container, EASE } from "../components/ui";
 import { LiquidButton } from "../components/LiquidButton";
-import { ArrowRightIcon, ExternalIcon } from "../components/icons";
+import { ExternalIcon } from "../components/icons";
 import { TYPE } from "../lib/type";
 import { themeVars } from "../lib/surfaces";
 import { ProgressRail } from "../components/ProgressRail";
 import {
   Card,
   Eyebrow,
+  Learnings,
+  NextCaseStudy,
   Glance,
   Head,
   Rise,
@@ -32,15 +34,39 @@ import Contact from "../sections/Contact";
 
 export default function Clean4WheelsCase() {
   const rail = [
-    { id: `section-${c.ecosystem.n}`, n: c.ecosystem.n, label: c.ecosystem.eyebrow },
+    {
+      id: `section-${c.ecosystem.n}`,
+      n: c.ecosystem.n,
+      label: c.ecosystem.eyebrow,
+    },
     { id: `section-${c.context.n}`, n: c.context.n, label: c.context.eyebrow },
-    { id: `section-${c.discovery.n}`, n: c.discovery.n, label: c.discovery.eyebrow },
-    { id: `section-${c.synthesis.n}`, n: c.synthesis.n, label: c.synthesis.eyebrow },
+    {
+      id: `section-${c.discovery.n}`,
+      n: c.discovery.n,
+      label: c.discovery.eyebrow,
+    },
+    {
+      id: `section-${c.synthesis.n}`,
+      n: c.synthesis.n,
+      label: c.synthesis.eyebrow,
+    },
     { id: `section-${c.booking.n}`, n: c.booking.n, label: c.booking.eyebrow },
-    { id: `section-${c.verification.n}`, n: c.verification.n, label: c.verification.eyebrow },
-    { id: `section-${c.platform.n}`, n: c.platform.n, label: c.platform.eyebrow },
+    {
+      id: `section-${c.verification.n}`,
+      n: c.verification.n,
+      label: c.verification.eyebrow,
+    },
+    {
+      id: `section-${c.platform.n}`,
+      n: c.platform.n,
+      label: c.platform.eyebrow,
+    },
     { id: `section-${c.system.n}`, n: c.system.n, label: c.system.eyebrow },
-    { id: `section-${c.learnings.n}`, n: c.learnings.n, label: c.learnings.eyebrow },
+    {
+      id: `section-${c.learnings.n}`,
+      n: c.learnings.n,
+      label: c.learnings.eyebrow,
+    },
   ];
 
   return (
@@ -50,7 +76,7 @@ export default function Clean4WheelsCase() {
         {/* ---------------------------------------------------------- hero */}
         <Container>
           <Link
-            to="/work"
+            to="/#work"
             className="font-geist text-body-sm text-graphite hover:text-ink transition-colors"
           >
             ← Selected works
@@ -73,25 +99,29 @@ export default function Clean4WheelsCase() {
               ))}
             </div>
 
-            <div className="mt-10 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+            {/* Client mark on its own line with the project's label
+                opposite it, then the headline running the full column
+                width. It used to sit in a 220px side column, which pushed
+                every title in from the left edge while the tags above and
+                the facts below started flush, so nothing in the hero
+                shared a left margin. */}
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
               <img
                 src={c.logo}
                 alt={`${c.client} logo`}
                 width={220}
                 height={60}
-                className="h-[52px] w-auto self-start object-contain object-left"
+                className="h-[52px] w-auto object-contain object-left"
               />
-              <div>
-                <h1 className={`${TYPE.h1} max-w-4xl`}>
-                  {c.title}
-                </h1>
-                {/* The thesis, before the evidence. Previously a reader had to
-                    reach 42% of the page to learn what the study argues. */}
-                <p className="font-geist text-body-lg text-graphite mt-6 max-w-2xl">
-                  {c.deck}
-                </p>
-              </div>
+              <span className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
+                {c.eyebrow}
+              </span>
             </div>
+
+            <h1 className={`${TYPE.h1} mt-10 max-w-5xl`}>{c.title}</h1>
+            <p className="font-geist text-body-lg text-graphite mt-6 max-w-4xl">
+              {c.deck}
+            </p>
 
             <dl className="mt-12 flex flex-wrap gap-x-16 gap-y-6">
               {c.facts.map((f) => (
@@ -307,9 +337,7 @@ export default function Clean4WheelsCase() {
               <p className="font-geist text-body-sm text-iris-blue font-medium">
                 {c.discovery.audit.label}
               </p>
-              <h3 className={`${TYPE.h3} mt-2`}>
-                {c.discovery.audit.title}
-              </h3>
+              <h3 className={`${TYPE.h3} mt-2`}>{c.discovery.audit.title}</h3>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 {c.discovery.audit.stats.map((s) => (
@@ -656,9 +684,7 @@ export default function Clean4WheelsCase() {
 
               <Rise delay={0.08}>
                 <Eyebrow n={c.platform.n}>{c.platform.eyebrow}</Eyebrow>
-                <h2 className={`${TYPE.h2} mt-5`}>
-                  {c.platform.title}
-                </h2>
+                <h2 className={`${TYPE.h2} mt-5`}>{c.platform.title}</h2>
                 <p className="font-geist text-body-lg text-graphite mt-5">
                   {c.platform.lead}
                 </p>
@@ -711,40 +737,19 @@ export default function Clean4WheelsCase() {
           <Container>
             <Rise>
               <Eyebrow n={c.learnings.n}>{c.learnings.eyebrow}</Eyebrow>
-              <h2 className={`${TYPE.h2} mt-5`}>
-                {c.learnings.title}
-              </h2>
+              <h2 className={`${TYPE.h2} mt-5`}>{c.learnings.title}</h2>
               <p className="font-geist text-body-lg text-graphite mt-5 max-w-4xl">
                 {c.learnings.quote}{" "}
-                <span className="text-iris-blue">{c.learnings.quoteAccent}</span>
+                <span className="text-iris-blue">
+                  {c.learnings.quoteAccent}
+                </span>
               </p>
             </Rise>
 
-            <ol className="border-ink/[0.08] mt-10 border-t">
-              {c.learnings.items.map((l, i) => (
-                <Rise key={l.n} delay={i * 0.06}>
-                  <li className="border-ink/[0.08] grid gap-3 border-b py-8 md:grid-cols-[64px_minmax(0,1fr)] md:gap-8">
-                    <span className="font-serif-display text-fog text-heading-sm leading-none">
-                      {l.n}
-                    </span>
-                    <div>
-                      <h3 className={TYPE.h3}>
-                        {l.title}
-                      </h3>
-                      <p className="font-geist text-body text-graphite mt-2 max-w-3xl">
-                        {l.body}
-                      </p>
-                    </div>
-                  </li>
-                </Rise>
-              ))}
-            </ol>
+            <Learnings items={c.learnings.items} />
 
             <Rise className="mt-14">
-              <LiquidButton to="/work">
-                See the other case studies
-                <ArrowRightIcon />
-              </LiquidButton>
+              <NextCaseStudy slug="clean4wheels" />
             </Rise>
           </Container>
         </section>
@@ -754,7 +759,6 @@ export default function Clean4WheelsCase() {
     </>
   );
 }
-
 
 /** The research methods an insight came from. */
 function Sources({ items }: { items: string[] }) {

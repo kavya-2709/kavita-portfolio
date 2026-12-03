@@ -159,26 +159,24 @@ function MotionRail() {
   }, [active]);
 
   /**
-   * Advances on a timer, which skips a turn while a pointer is over the
-   * rail or a card has focus. A carousel that keeps moving under the thing
-   * someone is trying to look at or click is the whole reason carousels
-   * have a bad name.
+   * Advances on a timer, without stopping.
    *
-   * The hold is asked for on each tick rather than tracked as state fed by
-   * enter and leave handlers. Those have to arrive in pairs, and a missed
-   * leave, which is what a pointer going straight from the rail to outside
-   * the window produces, leaves the rail stopped for the rest of the
-   * session. Measured that happening before this went in. Reading the
-   * state at the moment it matters cannot get stuck.
+   * It used to skip a turn while a pointer was over the rail or a card
+   * held focus, on the usual argument that a carousel should not move
+   * under the thing you are looking at. In practice the rail is a strip
+   * of ambient motion rather than something you read, the cards are wide,
+   * and a pointer resting anywhere near the middle froze the whole
+   * section — so the thing most likely to stall it was ordinary mouse
+   * position. It now runs continuously; clicking or tabbing a card still
+   * brings it forward immediately.
+   *
+   * Reduced motion is still honoured: there the rail never advances at
+   * all and every card simply sits where it is.
    */
   useEffect(() => {
     if (!load) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
-      const el = ref.current;
-      if (el && (el.matches(":hover") || el.contains(document.activeElement))) {
-        return;
-      }
       focus((activeRef.current + 1) % total);
     }, HOLD_MS);
     return () => window.clearInterval(id);

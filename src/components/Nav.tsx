@@ -20,14 +20,21 @@ import { profile } from "../lib/content";
  * routes now collapse behind a button and the capsule is one row again:
  * avatar, menu, Resume. From `sm` up nothing changed.
  */
+/**
+ * Work is an anchor into the homepage, not a page of its own.
+ *
+ * The separate `/work` index and `/fun` page are gone: both repeated what
+ * the homepage already shows, so the nav pointed at three places holding
+ * two sets of content. Work now scrolls to the section it names, and the
+ * case studies are still reachable from the cards there.
+ */
 const LINKS = [
-  { id: "work", label: "Work", to: "/work" },
-  { id: "fun", label: "Fun", to: "/fun" },
+  { id: "work", label: "Work", to: "/#work" },
   { id: "about", label: "About", to: "/about" },
 ] as const;
 
 export default function Nav() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   // While the header floats over the pond it inverts to white.
   const [overPond, setOverPond] = useState(true);
   // Past the first scroll the capsule collapses to the availability pill.
@@ -83,8 +90,20 @@ export default function Nav() {
           : "border-transparent text-graphite hover:text-ink"
     }`;
 
-  const isActive = (to: string) =>
-    pathname === to || pathname.startsWith(`${to}/`);
+  /**
+   * An anchor link is active when you are standing on its section, and
+   * also on any case study, since those are reached from it and there is
+   * no longer a Work page of their own to light up.
+   */
+  const isActive = (to: string) => {
+    if (to.includes("#")) {
+      const id = to.slice(to.indexOf("#"));
+      return (
+        pathname.startsWith("/work/") || (pathname === "/" && hash === id)
+      );
+    }
+    return pathname === to || pathname.startsWith(`${to}/`);
+  };
 
   return (
     <motion.header

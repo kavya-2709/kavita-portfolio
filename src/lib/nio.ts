@@ -19,8 +19,12 @@ export const nio = {
   slug: "niopractice",
   tags: ["UX design", "Web interface design"],
   client: "NioPractice",
+  /** Sits opposite the client mark in the hero, as on every study.
+      Same words as this project's card on the Work page. */
+  eyebrow: "EdTech · Exam prep · 2024/25",
   logo: "/work/nio/logo.svg",
-  title: "Designed a GATE prep experience that makes student-centric practice more engaging",
+  title:
+    "Designed a GATE prep experience that makes student-centric practice more engaging",
   deck: "A student opens an exam app holding ten thousand questions and no idea which one to answer first. One month to turn that from overwhelming into a plan.",
   facts: [
     { label: "My role", value: "UX/UI Designer" },
@@ -93,7 +97,8 @@ export const nio = {
     personas: [
       {
         name: "Ambitious Ansh",
-        summary: "Goal-oriented learner seeking complete control over preparation",
+        summary:
+          "Goal-oriented learner seeking complete control over preparation",
         traits: [
           "Completes practice consistently and tracks progress regularly.",
           "Prefers customizable tests to target weak subjects efficiently.",
@@ -102,7 +107,8 @@ export const nio = {
       },
       {
         name: "Struggling Sameera",
-        summary: "Guidance-driven learner building confidence through structured practice",
+        summary:
+          "Guidance-driven learner building confidence through structured practice",
         traits: [
           "Feels overwhelmed by lengthy preparation and too many choices.",
           "Relies on guided study plans and personalized recommendations.",
@@ -182,7 +188,8 @@ export const nio = {
     title: "What this project taught me",
     quote:
       "The best product decisions were not about redesigning interfaces, they were about understanding",
-    quoteAccent: "how aspirants learn, stay motivated and build confidence over time.",
+    quoteAccent:
+      "how aspirants learn, stay motivated and build confidence over time.",
     items: [
       {
         n: "01",

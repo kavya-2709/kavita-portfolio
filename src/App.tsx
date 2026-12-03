@@ -2,7 +2,6 @@ import { lazy, Suspense, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import CaseStudy from "./sections/CaseStudy";
 import AboutPage from "./pages/AboutPage";
-import WorkPage from "./pages/WorkPage";
 import Loader from "./components/Loader";
 import Nav from "./components/Nav";
 import { LiquidFilter } from "./components/LiquidButton";
@@ -30,13 +29,6 @@ const NioCase = lazy(() => import("./pages/NioCase"));
 const HousingCase = lazy(() => import("./pages/HousingCase"));
 const IntelgraderCase = lazy(() => import("./pages/IntelgraderCase"));
 
-/**
- * The playground carries a canvas and its own drawing logic, and the
- * moderation view is for one person. Neither belongs in the bundle served to
- * someone who came to read a case study.
- */
-const PlaygroundPage = lazy(() => import("./pages/PlaygroundPage"));
-
 function Home() {
   return (
     <>
@@ -50,7 +42,7 @@ function Home() {
         {/* The self-directed work sits directly under the case studies, so
             the homepage runs from what she was hired to do to what she makes
             unasked. */}
-        <Explorations as="h2" more />
+        <Explorations as="h2" />
         {/* The motion strip follows it, as it does on /fun. It was kept off
             the homepage before because the clips are heavy, which the strip
             now handles itself: nothing is fetched until it is within 600px
@@ -83,14 +75,16 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<AboutPage />} />
-              {/* The self-directed half of the site, called Fun rather than
-                  Playground: the word the work itself is about. The files are
-                  still named Playground* internally. */}
-              <Route path="/fun" element={<PlaygroundPage />} />
-              {/* `/playground` was a real URL before this, redirecting to
-                  Work. It now points at what replaced it. */}
-              <Route path="/playground" element={<Navigate to="/fun" replace />} />
-              <Route path="/work" element={<WorkPage />} />
+              {/* The Work index and the Fun page are gone: both repeated
+                  what the homepage already shows. Their old URLs now land
+                  on the sections that replaced them rather than 404ing,
+                  since they have been linked from elsewhere. */}
+              <Route path="/work" element={<Navigate to="/#work" replace />} />
+              <Route path="/fun" element={<Navigate to="/#playground" replace />} />
+              <Route
+                path="/playground"
+                element={<Navigate to="/#playground" replace />}
+              />
               {/* All four case studies are written. The :slug scaffold
                 below is now only a fallback for an unknown slug. */}
               <Route path="/work/clean4wheels" element={<Clean4WheelsCase />} />

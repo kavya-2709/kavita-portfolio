@@ -28,7 +28,8 @@ export const housing = {
   client: "Housing.com",
   logo: "/work/housing-chats/housing-com-logo.png",
   product: "Housing Chats",
-  title: "Revamping key UI flows to elevate user engagement with an in-app chat experience",
+  title:
+    "Revamping key UI flows to elevate user engagement with an in-app chat experience",
   deck: "Renters were handing their phone number to strangers just to ask about a flat, then getting called at work. Two days to design a way to talk that nobody has to opt out of.",
   facts: [
     { label: "My role", value: "UX/UI Designer" },
@@ -40,11 +41,23 @@ export const housing = {
    * different claim from a shipped product, and a reviewer who assumes the
    * latter and finds out otherwise stops trusting the rest of the page.
    */
+  /** Sits opposite the client mark in the hero, as on every study.
+      Same words as this project's card on the Work page. */
+  eyebrow: "Property · Self-directed",
   natureTag: "Self-directed concept",
   hero: [
-    { src: "/work/housing-chats/after-1.webp", alt: "Redesigned property search entry point" },
-    { src: "/work/housing-chats/after-2.webp", alt: "Property details visible before contact" },
-    { src: "/work/housing-chats/after-3.webp", alt: "In-app chat with expressive replies" },
+    {
+      src: "/work/housing-chats/after-1.webp",
+      alt: "Redesigned property search entry point",
+    },
+    {
+      src: "/work/housing-chats/after-2.webp",
+      alt: "Property details visible before contact",
+    },
+    {
+      src: "/work/housing-chats/after-3.webp",
+      alt: "In-app chat with expressive replies",
+    },
   ],
   impact:
     "The redesigned flow improves discoverability, builds trust, and makes property communication feel more intuitive and human.",
@@ -99,7 +112,8 @@ export const housing = {
     title: "The story behind the stats",
     lead: "Through a dual lens of numbers and narratives, I looked at both the scale of the frustration and the emotion driving it, so the solution would be data-backed and still recognisably human.",
     concernsTitle: "Concerns that shape design",
-    concernsLead: "Real voices reveal the everyday frustrations of people navigating property conversations.",
+    concernsLead:
+      "Real voices reveal the everyday frustrations of people navigating property conversations.",
     concernsBoard: "/work/housing-chats/concerns.webp",
     concernsBoardAlt:
       "Six recorded user concerns about waiting for replies, being forced to call, lack of expressive replies, spam enquiries, sharing a phone number, and losing track of which property a chat refers to",
@@ -113,7 +127,8 @@ export const housing = {
       "Why can't property details stay visible in chat so I don't lose track of which home we're talking about?",
     ],
     statsTitle: "Connecting the dots with data",
-    statsLead: "Every number adds context. Together these outline the shift toward safer, more expressive digital conversations.",
+    statsLead:
+      "Every number adds context. Together these outline the shift toward safer, more expressive digital conversations.",
     statsBoard: "/work/housing-chats/data.webp",
     statsBoardAlt:
       "Channel preference split: in-app chat 62 percent, messaging apps 23 percent, direct calls 15 percent",
@@ -180,7 +195,11 @@ export const housing = {
           "Receives spam calls or inquiries from non-serious buyers.",
           "Hesitant to share her mobile number publicly due to privacy risks.",
         ],
-        motivations: ["Quick deals", "Engagement with buyers", "Privacy and security"],
+        motivations: [
+          "Quick deals",
+          "Engagement with buyers",
+          "Privacy and security",
+        ],
         board: "/work/housing-chats/persona-seller.webp",
         boardAlt:
           "Persona board for Neha Sharma, 34, property owner renting for extra income. Goals: reach genuine buyers without spam calls, stop repeating property details, and present the listing clearly. Pains: explaining the same features over and over, non-serious enquiries, and hesitancy about sharing her number publicly. Motivated by quick deals, buyer engagement, and privacy and security.",
@@ -210,9 +229,15 @@ export const housing = {
       boardAlt:
         "The old Housing.com flow across five screens: a listing with no welcome or direction, a call-first contact prompt, a bare chat interface, a contact sheet offering phone and WhatsApp, and the property listing itself. Every route out of the listing asks the user to give up a phone number.",
       screens: [
-        { src: "/work/housing-chats/before-1.webp", title: "No welcome, no direction" },
+        {
+          src: "/work/housing-chats/before-1.webp",
+          title: "No welcome, no direction",
+        },
         { src: "/work/housing-chats/before-2.webp", title: "Forced to call" },
-        { src: "/work/housing-chats/before-3.webp", title: "Bare chat interface" },
+        {
+          src: "/work/housing-chats/before-3.webp",
+          title: "Bare chat interface",
+        },
         { src: "/work/housing-chats/before-4.webp", title: "Contact options" },
         { src: "/work/housing-chats/before-5.webp", title: "Property listing" },
       ],
@@ -229,9 +254,18 @@ export const housing = {
         "The redesigned flow across four screens: search your way, know before you go, conversations made simple with property context pinned above the thread, and action at first sight. Chat happens inside the app, with stickers and quick replies, and no number is exchanged.",
       screens: [
         { src: "/work/housing-chats/after-1.webp", title: "Search your way" },
-        { src: "/work/housing-chats/after-2.webp", title: "Know before you go" },
-        { src: "/work/housing-chats/after-3.webp", title: "Conversations made simple" },
-        { src: "/work/housing-chats/after-4.webp", title: "Action at first sight" },
+        {
+          src: "/work/housing-chats/after-2.webp",
+          title: "Know before you go",
+        },
+        {
+          src: "/work/housing-chats/after-3.webp",
+          title: "Conversations made simple",
+        },
+        {
+          src: "/work/housing-chats/after-4.webp",
+          title: "Action at first sight",
+        },
       ],
     },
     flows: [

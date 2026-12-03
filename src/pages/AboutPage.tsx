@@ -151,7 +151,7 @@ function Surface() {
 
             <Reveal delay={0.15}>
               <Link
-                to="/work"
+                to="/#work"
                 className="border-ink/20 text-ink hover:border-ink group mt-10 inline-flex items-center gap-3 rounded-buttons border px-7 py-3.5 font-geist text-body transition-colors duration-300"
               >
                 {aboutPage.cta}

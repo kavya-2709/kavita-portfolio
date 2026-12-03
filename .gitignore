@@ -34,6 +34,11 @@ CV Video.mp4
 # and ought to be re-encoded to WebM before this stays as it is.
 !public/work/playground/*.mp4
 
+# The Intelgrader journey clips are the case study's evidence for the
+# how-it-works section, which a still frame cannot carry. Re-encoded to
+# 1000px wide; the four together are under 300kB.
+!public/work/intelgrader/*.mp4
+
 # Originals and retired media (~107MB). Kept on disk so nothing is
 # unrecoverable, but outside public/ so it never reaches dist, and
 # untracked so it never reaches GitHub.

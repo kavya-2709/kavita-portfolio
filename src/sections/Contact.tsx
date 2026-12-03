@@ -2,15 +2,10 @@ import { motion } from "framer-motion";
 import { profile } from "../lib/content";
 import { Container, EASE } from "../components/ui";
 import { LiquidButton } from "../components/LiquidButton";
-import { LinkedInIcon, MailIcon } from "../components/icons";
+import { ExternalIcon, MailIcon } from "../components/icons";
 import { TYPE } from "../lib/type";
 import FooterScene from "../components/FooterScene";
-
-const SOCIALS = [
-  { name: "LinkedIn", href: profile.links.linkedin },
-  { name: "Behance", href: profile.links.behance },
-  { name: "X", href: profile.links.twitter },
-];
+import ContactBar from "../components/ContactBar";
 
 /**
  * Closing section: the hook, then the pond, then a thin black bar carrying
@@ -63,14 +58,15 @@ export default function Contact() {
           >
             <LiquidButton href={`mailto:${profile.email}`} tone="solid">
               <MailIcon />
-              Email me
+              Start a conversation
             </LiquidButton>
-            <LiquidButton href={profile.links.linkedin}>
-              <LinkedInIcon />
-              Connect on LinkedIn
+            <LiquidButton href={profile.links.resume}>
+              <ExternalIcon />
+              Read the resume
             </LiquidButton>
           </motion.div>
         </div>
+
       </Container>
 
       <motion.div
@@ -80,31 +76,44 @@ export default function Contact() {
         transition={{ duration: 1, ease: EASE }}
         className="relative mt-2 md:mt-3"
       >
-        <FooterScene />
+        {/*
+          The scene, with the contact bar laid over its lower edge.
 
-        {/* thin black bar closing the page */}
-        <div className="bg-[#08090b]">
-          <Container>
-            <div className="flex flex-col items-center justify-between gap-2 py-3 md:flex-row">
-              <span className="font-geist text-body-sm text-white/70">
-                Designed by Kavita Yadav · India @{new Date().getFullYear()}
-              </span>
-              <div className="flex items-center gap-6">
-                {SOCIALS.map((item) => (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-geist text-body-sm text-white/70 transition-colors duration-300 hover:text-white"
-                  >
-                    {item.name}
-                  </a>
-                ))}
+          The bar used to sit above the image on white, which put a grey
+          slab between the closing line and the artwork and meant the page
+          ended on two stacked bands. Over the water it reads as one
+          closing image with the address on it, and the scene keeps the
+          full height it was cropped for.
+
+          The wrapper is `relative` so the bar positions against the image
+          rather than the whole footer, and the bar's own container keeps
+          the page gutter so it lines up with everything above it.
+        */}
+        <div className="relative">
+          <FooterScene />
+
+          {/*
+            Overlaid from `sm` up, stacked underneath on a phone.
+
+            The scene is only 200px tall below `sm`, and the bar turns into
+            a column there (address over icons), so overlaying it buried
+            the girl and the cat under a card taller than half the image.
+            Under that width it sits below the picture instead, where it
+            costs the scene nothing.
+          */}
+          <div className="mt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:pb-5 md:pb-9">
+            <Container>
+              <div className="mx-auto max-w-4xl">
+                <ContactBar />
               </div>
-            </div>
-          </Container>
+            </Container>
+          </div>
         </div>
+
+        {/* The page ends on the scene. The black credit strip that used to
+            close it added a hard band under the artwork and repeated the
+            address the bar already carries. */}
+        <div className="h-8 sm:h-0" />
       </motion.div>
     </footer>
   );

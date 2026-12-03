@@ -384,12 +384,24 @@ function ProjectPanel({
         </LiquidButton>
       </div>
 
+      {/*
+        The cover keeps the card's padding on every side, and is never
+        cropped.
+
+        It used to be forced into a 16:10 box with `object-cover`, so a
+        3:2 cover lost a slice off the top and bottom and the 1.8:1 one
+        lost its sides. Dropping the fixed ratio lets each cover size
+        itself: full column width, its own height, centred in the card by
+        the grid's `items-center`. That is the largest it can be while
+        still sitting inside the padding, which is what the tint margin
+        is for.
+      */}
       <figure className="m-0 min-h-0">
         <img
           src={item.cover}
           alt={item.coverAlt}
           loading="lazy"
-          className="rounded-images border-ink/[0.08] aspect-[16/10] w-full border bg-white object-cover"
+          className="rounded-images border-ink/[0.08] w-full border bg-white"
         />
       </figure>
     </article>
