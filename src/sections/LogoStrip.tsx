@@ -20,9 +20,22 @@ import { Container, EASE, Reveal } from "../components/ui";
  * each mark skews slightly with the speed. It reacts, so it feels alive.
  */
 
+/**
+ * Heights, not widths, because these marks are every shape from a wide
+ * wordmark to a square symbol and matching their widths would make the
+ * wordmarks tiny. Each height is set so the marks read as the same
+ * visual weight on the line, which is why the square lotus is taller
+ * than the wordmarks either side of it.
+ *
+ * Intelgrader points at the case study's own wordmark rather than a
+ * second copy under `/logos`: it is the same file, and two of it would
+ * drift apart the first time one is replaced.
+ */
 const MARKS = [
   { name: "Clean4Wheels", src: "/logos/companies/clean4wheels.png", h: 46 },
+  { name: "Intelgrader", src: "/work/intelgrader/logo-wordmark.webp", h: 38 },
   { name: "Nio", src: "/logos/companies/nio.png", h: 40 },
+  { name: "Aumraa", src: "/logos/companies/aumraa.png", h: 54 },
   { name: "Software Incubator", src: "/logos/companies/software-incubator.png", h: 46 },
   { name: "Doorstep Beauty", src: "/logos/companies/doorstep-beauty.png", h: 66 },
   { name: "Thrift Guide", src: "/logos/companies/thrift-guide.png", h: 62 },
