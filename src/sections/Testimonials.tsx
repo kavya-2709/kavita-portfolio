@@ -133,10 +133,10 @@ function Sheet({ t }: { t: Testimonial }) {
           so the photo, gap and padding all step up again at lg. Sizing them
           for the wide sheet alone overflows the quote column at 768px.
           Both columns are centred against the sheet's vertical midline. */}
-      <div className="relative flex h-full flex-col items-center justify-center gap-6 px-6 py-7 sm:gap-7 sm:px-9 sm:py-8 md:flex-row md:gap-8 md:px-10 md:py-10 lg:gap-12 lg:px-12 lg:py-12">
+      <div className="relative flex h-full flex-col items-center justify-center gap-5 px-5 py-6 sm:gap-7 sm:px-9 sm:py-8 md:flex-row md:gap-8 md:px-10 md:py-10 lg:gap-12 lg:px-12 lg:py-12">
         {/* Printed photograph, pinned slightly askew */}
         <figure
-          className="relative m-0 w-[116px] shrink-0 sm:w-[132px] lg:w-[172px]"
+          className="relative m-0 w-[150px] shrink-0 sm:w-[132px] lg:w-[172px]"
           style={{ rotate: "-2.2deg" }}
         >
           <div
@@ -235,7 +235,7 @@ export default function Testimonials() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: EASE, delay: 0.12 }}
-          className={`${TYPE.lead} mx-auto mt-4 max-w-lg text-center`}
+          className={`${TYPE.lead} mx-auto mt-4 hidden max-w-lg text-center sm:block`}
         >
           From the people I have designed with and shipped alongside.
         </motion.p>
@@ -247,7 +247,7 @@ export default function Testimonials() {
           // max-w keeps the sheet at roughly 80% of the content column, so it
           // reads as a large object with air around it rather than a panel
           // stretched edge to edge.
-          className="relative mx-auto mt-14 w-full max-w-[840px] overflow-hidden px-1 pt-4 pb-6 md:mt-16"
+          className="relative mx-auto mt-8 w-full max-w-[840px] overflow-hidden px-1 pt-4 pb-6 sm:mt-14 md:mt-16"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -260,8 +260,15 @@ export default function Testimonials() {
               mounting and unmounting one. */}
           {/* Fixed per breakpoint because the sheets are absolutely
               positioned. Set from the longest quote's measured height, not
-              guessed. */}
-          <div className="relative h-[600px] sm:h-[560px] md:h-[460px]">
+              guessed. Careful when changing the phone value: the sheet is
+              `h-full`, so it takes this height and centres its content
+              inside it. Measuring the sheet therefore measures this number
+              back, not the content. At 600px the shortest
+              quote sat in 115px of dead space top and bottom, which is what
+              made the section feel heavy on a phone; at 492 the two longer
+              quotes overflowed. 566 is the longest one measured at 390px
+              wide, with a little room. */}
+          <div className="relative h-[566px] sm:h-[560px] md:h-[460px]">
             {testimonials.map((t, i) => {
               const d = offsetOf(i);
               const active = d === 0;

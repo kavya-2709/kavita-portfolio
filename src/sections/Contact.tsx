@@ -93,17 +93,17 @@ export default function Contact() {
           <FooterScene />
 
           {/*
-            Overlaid from `sm` up, stacked underneath on a phone.
+            Overlaid at every width.
 
-            The scene is only 200px tall below `sm`, and the bar turns into
-            a column there (address over icons), so overlaying it buried
-            the girl and the cat under a card taller than half the image.
-            Under that width it sits below the picture instead, where it
-            costs the scene nothing.
+            It sat below the image on a phone for a while, because the bar
+            was then a two-row card tall enough to bury the girl and the
+            cat. Dropping the address below `sm` leaves a single row of
+            icons about 52px tall, which the scene carries comfortably, so
+            the overlay is back and the footer is one object again.
           */}
-          <div className="mt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:pb-5 md:pb-9">
+          <div className="absolute inset-x-0 bottom-0 pb-3 sm:pb-5 md:pb-9">
             <Container>
-              <div className="mx-auto max-w-4xl">
+              <div className="mx-auto w-fit sm:w-auto sm:max-w-4xl">
                 <ContactBar />
               </div>
             </Container>
@@ -113,7 +113,6 @@ export default function Contact() {
         {/* The page ends on the scene. The black credit strip that used to
             close it added a hard band under the artwork and repeated the
             address the bar already carries. */}
-        <div className="h-8 sm:h-0" />
       </motion.div>
     </footer>
   );

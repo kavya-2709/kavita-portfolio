@@ -58,13 +58,18 @@ const PER_CARD_VH = 65;
 /**
  * Whether this screen gets the pinned, one-at-a-time treatment.
  *
- * Height matters as much as width. A card that does not fit inside the
- * pinned viewport has nowhere to go, so a short window gets the plain
- * column instead, the same as a phone does.
+ * Width is no longer part of the test. A phone used to get the plain
+ * column, which meant four tall cards of full copy to scroll past before
+ * the next section; the stack is what keeps that to one card at a time,
+ * and it is arguably worth more on a small screen than a large one. The
+ * card sheds its blurb and figures below `sm` so it fits the pinned
+ * viewport.
+ *
+ * Height still matters: a card that does not fit inside the pinned
+ * viewport has nowhere to go, so a short window gets the plain column.
  */
 const wantsPin = () =>
-  window.matchMedia("(min-width: 1024px)").matches &&
-  window.innerHeight >= 680 &&
+  window.innerHeight >= 560 &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function SelectedWork() {
@@ -349,11 +354,23 @@ function ProjectPanel({
             it: it belongs to the rail rather than to the card, and saying
             it twice on one screen made the card's own line the second
             thing you read. */}
-        <p className={`${TYPE.h2} mt-5`}>{item.headline}</p>
-        <p className={`${TYPE.body} mt-5 max-w-prose`}>{item.blurb}</p>
+        <p className={`${TYPE.h2} mt-4 sm:mt-5`}>{item.headline}</p>
+
+        {/*
+          Headline, cover and button only on a phone.
+
+          The blurb, the figures and the role line are what made each card
+          a screen and a half of reading, which is the thing that does not
+          survive being stacked: you cannot skim four of them if every one
+          has to be read. They are all still on the study itself, one tap
+          away, which is where someone who wants them is going anyway.
+        */}
+        <p className={`${TYPE.body} mt-5 hidden max-w-prose sm:block`}>
+          {item.blurb}
+        </p>
 
         {/* The figures, read at a glance rather than dug out of a sentence. */}
-        <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4">
+        <dl className="mt-7 hidden flex-wrap gap-x-10 gap-y-4 sm:flex">
           {item.metrics.map((m) => (
             <div key={m.label} className="max-w-[13rem]">
               <dt className="font-serif-display text-ink text-[1.75rem] leading-none">
@@ -364,7 +381,7 @@ function ProjectPanel({
           ))}
         </dl>
 
-        <p className={`${TYPE.small} text-graphite/70 mt-7`}>
+        <p className={`${TYPE.small} text-graphite/70 mt-7 hidden sm:block`}>
           {[item.role, item.year].filter(Boolean).join(" · ")}
         </p>
 

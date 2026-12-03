@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { profile } from "../lib/content";
 import { Container, EASE } from "../components/ui";
@@ -18,9 +19,35 @@ const CONTEXT = [
   "Owned from first research call to pixel-accurate handoff.",
 ];
 
-/** Vertical offsets so the three never sit on one dead horizontal line. */
+/**
+ * Vertical offsets so the three never sit on one dead horizontal line.
+ * Halved on a phone: at full size the cascade pushed the third number
+ * most of a thumb below the first and the row stopped reading as a row.
+ */
 const OFFSET = [0, 46, 14];
+const OFFSET_SM = [0, 20, 6];
 const BOB = [5.5, 6.8, 6.1];
+
+/**
+ * True below Tailwind's `sm`.
+ *
+ * The offsets and the ripple diameter are inline styles rather than
+ * classes, because they are numbers the animation reads, so they cannot
+ * be switched with a breakpoint prefix. Read once and on resize.
+ */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 640,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return narrow;
+}
 
 function Stat({
   value,
@@ -34,6 +61,8 @@ function Stat({
   index: number;
 }) {
   const { ref, value: shown } = useCountUp(value);
+  const narrow = useNarrow();
+  const ring = narrow ? 58 : 130;
 
   return (
     <motion.div
@@ -41,8 +70,8 @@ function Stat({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.8, ease: EASE, delay: index * 0.12 }}
-      className="relative flex flex-1 justify-center"
-      style={{ marginTop: OFFSET[index] }}
+      className="relative flex min-w-0 flex-1 justify-center"
+      style={{ marginTop: narrow ? OFFSET_SM[index] : OFFSET[index] }}
     >
       <motion.div
         className="group relative flex flex-col items-center text-center"
@@ -55,7 +84,12 @@ function Stat({
             key={r}
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-1/2 rounded-full border border-iris-blue/35"
-            style={{ width: 130, height: 130, marginLeft: -65, marginTop: -78 }}
+            style={{
+              width: ring,
+              height: ring,
+              marginLeft: -ring / 2,
+              marginTop: -ring * 0.6,
+            }}
             animate={{ scale: [0.55, 1.9], opacity: [0.5, 0] }}
             transition={{
               duration: 4.4,
@@ -68,13 +102,17 @@ function Stat({
 
         <span
           ref={ref as React.Ref<HTMLSpanElement>}
-          className="font-serif-display relative text-[clamp(3rem,7vw,92px)] leading-none text-ink tabular-nums"
+          className="font-serif-display text-ink relative text-[clamp(1.35rem,5.2vw,92px)] leading-none tabular-nums"
         >
           {shown}
         </span>
 
-        <span className="mt-5 max-w-[190px] font-geist text-body text-ink">{label}</span>
-        <span className="mt-1.5 max-w-[200px] font-geist text-body-sm text-graphite">
+        <span className="font-geist text-ink mt-2.5 max-w-[104px] text-[11px] leading-[1.35] sm:text-body sm:mt-5 sm:max-w-[190px] sm:leading-normal">
+          {label}
+        </span>
+        {/* The sentence under each number is the first thing to go on a
+            phone: three of them turn a glanceable row into a paragraph. */}
+        <span className="font-geist text-body-sm text-graphite mt-1.5 hidden max-w-[200px] sm:block">
           {context}
         </span>
       </motion.div>
@@ -96,7 +134,11 @@ export default function Impact() {
           Ripples of impact
         </motion.p>
 
-        <div className="mt-16 flex flex-col items-center gap-20 sm:flex-row sm:items-start sm:gap-6">
+        {/* One row at every width. Stacked, the three read as three separate
+            facts a phone has to scroll past; side by side they read as one
+            set, which is the point of the section. The offsets and ripple
+            rings below shrink to suit. */}
+        <div className="mt-10 flex items-start gap-2 sm:mt-16 sm:gap-6">
           {profile.stats.map((s, i) => (
             <Stat
               key={s.label}
