@@ -4,7 +4,7 @@ import {
   BehanceIcon,
   CheckIcon,
   InstagramIcon,
-  LinkedInIcon,
+  LinkedInBrandIcon,
   SendIcon,
   XIcon,
 } from "./icons";
@@ -31,7 +31,7 @@ import {
 type Social = {
   name: string;
   href: string;
-  Icon: typeof LinkedInIcon;
+  Icon: typeof LinkedInBrandIcon;
   /** The platform's own colour, so each tile is recognisable at a glance. */
   tile: string;
 };
@@ -78,7 +78,7 @@ export default function ContactBar() {
     {
       name: "LinkedIn",
       href: profile.links.linkedin,
-      Icon: LinkedInIcon,
+      Icon: LinkedInBrandIcon,
       tile: "#0a66c2",
     },
     { name: "X", href: profile.links.twitter, Icon: XIcon, tile: "#000000" },
@@ -106,7 +106,7 @@ export default function ContactBar() {
      * as something laid on the image. The hairline is what stops it
      * dissolving where the water is pale.
      */
-    <div className="rounded-banner border-ink/[0.06] flex flex-col items-center justify-between gap-4 border bg-white/75 px-5 py-4 backdrop-blur-md sm:flex-row sm:gap-8 sm:px-8 sm:py-5">
+    <div className="rounded-banner border-ink/[0.06] flex flex-col items-center justify-between gap-4 border bg-white/75 px-5 py-3 backdrop-blur-md sm:flex-row sm:gap-8 sm:px-6 sm:py-2.5">
       <button
         type="button"
         onClick={copy}

@@ -15,14 +15,22 @@ export const profile = {
     behance: "https://www.behance.net/kavitayadav21",
     linkedin: "https://www.linkedin.com/in/kavita-yadav-6b1759255/",
     twitter: "https://x.com/CanvasInMotion7",
+    instagram: "https://www.instagram.com/untitled_lemmedesign/",
     /**
-     * Empty until the profile URL is to hand. The footer skips any social
-     * with no address rather than rendering a tile that goes nowhere, so
-     * filling this in is the only step needed to add the icon.
+     * The live Google Doc, so the resume is edited in one place and the
+     * site never serves a stale copy. Opens in a new tab.
+     *
+     * `/preview` rather than the `/edit?usp=sharing` address it was shared
+     * as: preview is the read-only view, with no editor chrome, no
+     * toolbar and no suggestion of a document anyone is meant to change.
+     * The `/edit` URL still works for Kavita, who is signed in.
+     *
+     * The old `public/kavita-yadav-resume.pdf` is left in place rather
+     * than deleted: it is the fallback if the doc's sharing is ever
+     * tightened, and nothing links to it now.
      */
-    instagram: "",
-    /** Served from `public/`. Opens in a new tab rather than downloading. */
-    resume: "/kavita-yadav-resume.pdf",
+    resume:
+      "https://docs.google.com/document/d/1T2JzLbNeO-op8ziAvkP2y02_610pDitB2vArv-ZlJ84/preview",
   },
 };
 
