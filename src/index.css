@@ -171,6 +171,21 @@
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-fog); }
 
+/* A rail that scrolls sideways without a bar across the bottom of it.
+   The page's own scrollbar is styled above and stays visible; this is
+   only for the recommendations strip, where the bar would cut across the
+   pegged line and read as part of the artwork. The element keeps its
+   real overflow, so trackpad, touch, keyboard and screen readers are
+   unaffected — the bar is hidden, not the scrolling. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

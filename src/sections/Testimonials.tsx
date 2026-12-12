@@ -1,311 +1,233 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { testimonials } from "../lib/content";
 import { Container, EASE } from "../components/ui";
 import { TYPE } from "../lib/type";
 
 /**
- * Testimonials as a single physical sheet of paper, clipped and replaced.
+ * Recommendations, pegged to a line.
  *
- * The whole section is one object: an off-white page held by a metal clip,
- * with a printed photograph pinned to the left and the quote handwritten
- * across the right. It is deliberately not a card — square corners, warm
- * paper, fine grain, and a shallow contact shadow instead of elevation.
+ * It replaces a single sheet that cross-faded between three quotes on a
+ * timer. That had two problems once there were five: a carousel shows
+ * one thing and hides the rest, so four of five were always invisible,
+ * and the stage had to be a fixed height set from the longest quote,
+ * which left the short ones floating in dead space.
  *
- * The motion is a replacement, not a reel: one sheet sits perfectly still
- * for five seconds, then slides off to the left as the next arrives from
- * the right. Nothing moves in between, which is the point.
+ * Hanging them instead solves both. Every card is on screen at once, and
+ * because they hang from a common line rather than sitting in a box,
+ * they are free to be different lengths — a two-line recommendation and
+ * a ten-line one look deliberate side by side instead of looking like a
+ * layout bug.
+ *
+ * **Scrolling is native.** The rail is an `overflow-x-auto` element, so
+ * a trackpad, a touch swipe, a keyboard and a screen reader all work
+ * without being reimplemented. The pointer-drag below is added on top
+ * for mouse users, who have no other way to pan a horizontal strip.
+ *
+ * Shadows are on purpose and are the sanctioned exception: these read as
+ * paper pegged to a line, the same licence the old sheet had.
  */
 
-/** Hold time before the current sheet is replaced. */
-const HOLD_MS = 2500;
-/** Slide duration. Long enough to read as paper, short enough not to drag. */
-const SLIDE_S = 0.7;
-/**
- * `EASE` is a framer-motion coordinate array, so it cannot go straight into
- * a CSS shorthand — doing that yields `transform 0.7s 0.16,1,0.3,1`, which
- * is invalid and silently drops the whole declaration. Derived from the same
- * constant so the curve here can never drift from the rest of the site.
- */
-const EASE_CSS = `cubic-bezier(${EASE.join(",")})`;
+/** Pale grounds from the site's own palette, cycled by position. */
+const TINTS = [
+  "var(--color-mint-wash)",
+  "var(--color-lavender-wash)",
+  "var(--color-peach-wash)",
+  "var(--color-powder-blue)",
+  "var(--color-solar-wash)",
+];
 
-/**
- * Fine paper grain, as an inline SVG turbulence filter.
- *
- * ~250 bytes and no network request, which is why this isn't a texture
- * image. Rendered at very low opacity: the grain should only be findable
- * if you go looking for it, never read as dirt or age.
- */
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E\")";
+/** A degree or two each way, so the line looks hung rather than printed. */
+const TILT = [-1.6, 1.1, -0.8, 1.7, -1.2];
 
-/**
- * Bent-wire paperclip holding the sheet.
- *
- * One continuous stroked path: down, U-turn, up, U-turn, down. The turns
- * are cubic curves rather than arcs on purpose — arcs need sweep flags, and
- * the wrong one silently centres the curve on the far side (the lily-pad
- * bug). The second, lighter path is the specular highlight down the wire,
- * which is most of what makes it read as metal rather than an outline icon.
- */
-function Paperclip({ className = "" }: { className?: string }) {
-  const d =
-    "M32 30 L32 84 C32 96 14 96 14 84 L14 24 C14 8 44 8 44 24 L44 92 C44 108 12 108 12 92 L12 40";
+function initials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+}
+
+/** The wooden peg holding a card to the line. */
+function Peg() {
   return (
-    <svg viewBox="0 0 64 120" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="clip-steel" x1="0" y1="0" x2="1" y2="0.6">
-          <stop offset="0%" stopColor="#e8ebee" />
-          <stop offset="28%" stopColor="#9aa1a9" />
-          <stop offset="55%" stopColor="#6f767e" />
-          <stop offset="78%" stopColor="#b8bec5" />
-          <stop offset="100%" stopColor="#848b93" />
-        </linearGradient>
-      </defs>
-      {/* contact shadow the wire casts onto the paper */}
-      <path
-        d={d}
-        fill="none"
-        stroke="#0a0d12"
-        strokeOpacity="0.16"
-        strokeWidth="7"
-        strokeLinecap="round"
-        transform="translate(1.5 2.5)"
-      />
-      <path
-        d={d}
-        fill="none"
-        stroke="url(#clip-steel)"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      <path
-        d={d}
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity="0.55"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        transform="translate(-1.1 -1.1)"
-      />
-    </svg>
+    <span
+      aria-hidden
+      className="absolute -top-3.5 left-1/2 z-20 flex h-7 w-5 -translate-x-1/2 items-start justify-center rounded-[3px] shadow-[0_1px_2px_rgba(10,13,18,0.25)]"
+      style={{ background: "linear-gradient(180deg,#e2b681 0%,#c9975f 100%)" }}
+    >
+      {/* the spring, a darker seam across the middle */}
+      <span className="mt-3 h-px w-full bg-[#9a6f3f]/50" />
+    </span>
   );
 }
 
-type Testimonial = (typeof testimonials)[number];
+function Card({
+  t,
+  i,
+}: {
+  t: (typeof testimonials)[number];
+  i: number;
+}) {
+  const when = "when" in t ? (t.when as string) : undefined;
+  const photo = "photo" in t ? (t.photo as string) : undefined;
 
-/** One sheet. Photograph left, handwriting right, clip over the top edge. */
-function Sheet({ t }: { t: Testimonial }) {
   return (
-    <article
-      role="group"
-      aria-roledescription="testimonial"
-      aria-label={`${t.name}, ${t.role}`}
-      className="bg-paper-sheet relative h-full w-full overflow-hidden"
-      style={{
-        // Square corners, explicitly. This is a sheet of paper, not a card.
-        borderRadius: 0,
-        // Scoped exception to the project's no-shadow rule: the sheet has to
-        // read as sitting *on* the page. Tight contact shadow plus a wider,
-        // very faint one, rather than a single soft glow.
-        boxShadow:
-          "0 1px 1px rgba(10,13,18,0.06), 0 10px 22px -12px rgba(10,13,18,0.22)",
-      }}
+    <li
+      className="relative w-[280px] shrink-0 pt-4 sm:w-[330px]"
+      style={{ rotate: `${TILT[i % TILT.length]}deg` }}
     >
-      {/* Uneven sheet brightness: light catches the top-left, the bottom
-          edge falls off slightly. Keeps the paper from reading as a flat fill. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 55%), linear-gradient(to bottom, rgba(255,255,255,0) 72%, rgba(120,110,95,0.05) 100%)",
-        }}
-      />
-      {/* Grain */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.045]"
-        style={{ backgroundImage: GRAIN }}
-      />
-
-      {/* The row layout starts at md, where the sheet is still fairly narrow,
-          so the photo, gap and padding all step up again at lg. Sizing them
-          for the wide sheet alone overflows the quote column at 768px.
-          Both columns are centred against the sheet's vertical midline. */}
-      <div className="relative flex h-full flex-col items-center justify-center gap-5 px-5 py-6 sm:gap-7 sm:px-9 sm:py-8 md:flex-row md:gap-8 md:px-10 md:py-10 lg:gap-12 lg:px-12 lg:py-12">
-        {/* Printed photograph, pinned slightly askew */}
-        <figure
-          className="relative m-0 w-[150px] shrink-0 sm:w-[132px] lg:w-[172px]"
-          style={{ rotate: "-2.2deg" }}
-        >
-          <div
-            className="bg-white p-2 pb-2.5"
-            style={{
-              boxShadow:
-                "0 1px 2px rgba(10,13,18,0.10), 0 6px 14px -8px rgba(10,13,18,0.28)",
-            }}
-          >
+      <Peg />
+      <figure
+        className="rounded-cards-sm m-0 px-6 pt-7 pb-6 shadow-[0_1px_2px_rgba(10,13,18,0.08),0_14px_28px_-18px_rgba(10,13,18,0.35)]"
+        style={{ background: TINTS[i % TINTS.length] }}
+      >
+        <div className="flex items-center gap-3">
+          {photo ? (
             <img
-              src={t.photo}
-              alt={`${t.name}, ${t.role}`}
+              src={photo}
+              alt=""
               loading="lazy"
-              className="aspect-[4/5] w-full object-cover object-top"
+              className="size-10 shrink-0 rounded-full object-cover"
             />
-            <figcaption className="pt-2.5 text-center">
-              <p className="font-geist text-ink text-body font-medium">
-                {t.name}
-              </p>
-              <p className="font-geist text-fog text-caption mt-1 leading-[1.3]">
-                {t.role}
-              </p>
-            </figcaption>
+          ) : (
+            <span
+              aria-hidden
+              className="font-geist text-ink/70 flex size-10 shrink-0 items-center justify-center rounded-full bg-white/70 text-[13px] font-semibold"
+            >
+              {initials(t.name)}
+            </span>
+          )}
+          <div className="min-w-0">
+            <p className="font-geist text-ink text-body-sm font-semibold">
+              {t.name}
+            </p>
+            <p className="font-geist text-ink/60 text-caption leading-[1.35]">
+              {t.role}
+            </p>
           </div>
+        </div>
 
-          {/* The clip bites the top edge of the photograph itself, so it
-              reads as holding the print to the page rather than sitting
-              loose on the paper. It is a child of the figure so it inherits
-              the same tilt and stays registered to the print. */}
-          {/* Clipped at the print's top-left corner, the way a clip actually
-              lands on paper, rather than centred like a tab.
+        {/* The line LinkedIn prints above a recommendation: who they were
+            to her, and when. It is what makes the praise mean something. */}
+        <p className="font-geist text-ink/55 text-caption mt-4 border-t border-dashed border-[color:rgba(10,13,18,0.18)] pt-3 tracking-[0.06em] uppercase">
+          {t.relationship}
+          {when ? ` · ${when}` : ""}
+        </p>
 
-              The overhang is capped per breakpoint against that breakpoint's
-              sheet padding. The article clips to the paper edge, so on a tall
-              mobile quote the centred print rides high enough that a larger
-              overhang puts the clip's head outside the sheet and shears it. */}
-          <Paperclip className="pointer-events-none absolute -top-4 left-2 z-20 w-[34px] -rotate-12 sm:-top-6 sm:left-3 lg:-top-8 lg:w-[40px]" />
-        </figure>
-
-        {/* The words. Ragged right, generous leading, never justified. */}
-        <blockquote className="font-geist text-charcoal text-body-sm sm:text-body lg:text-body-lg m-0 max-w-[54ch] leading-[1.62] lg:leading-[1.66]">
+        <blockquote className="font-geist text-charcoal text-body-sm m-0 mt-3 leading-[1.6]">
           {t.quote}
         </blockquote>
-      </div>
-    </article>
+      </figure>
+    </li>
   );
 }
 
 export default function Testimonials() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = testimonials.length;
-
-  // Hold, replace, hold. Restarts whenever the sheet changes or the pointer
-  // leaves, so a hover always buys a fresh interval rather than a scrap.
-  //
-  // This runs under reduced motion too, and has to. The dot controls were
-  // the only other way to reach quotes two and three; with them gone, an
-  // advance that stopped for reduced-motion users would leave them looking at
-  // the first quote forever. The global kill-switch in index.css caps the
-  // transition, so for those users it is an instant swap rather than a slide,
-  // which is the part that matters.
-  useEffect(() => {
-    if (paused) return;
-    const id = setTimeout(() => setIndex((i) => (i + 1) % count), HOLD_MS);
-    return () => clearTimeout(id);
-  }, [index, paused, count]);
+  const rail = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
 
   /**
-   * Where sheet `i` sits, as a signed distance from the visible one, taking
-   * the shorter way round the loop: -1 is parked off-frame left, 0 is
-   * centred, 1 is parked off-frame right.
+   * Click-and-drag panning, for mice.
+   *
+   * Listeners go on the element rather than on React props because the
+   * move and up handlers have to keep firing once the pointer leaves the
+   * rail, which is exactly what happens when you throw the line sideways.
+   * Pointer capture would do it too, but it also swallows the click that
+   * follows, so links inside a card stop working.
    */
-  const offsetOf = (i: number) => {
-    let d = i - index;
-    if (d > count / 2) d -= count;
-    if (d < -count / 2) d += count;
-    return d;
-  };
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    let startX = 0;
+    let startLeft = 0;
+    let active = false;
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      active = true;
+      startX = e.clientX;
+      startLeft = el.scrollLeft;
+      setDragging(true);
+    };
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      el.scrollLeft = startLeft - (e.clientX - startX);
+    };
+    const up = () => {
+      if (!active) return;
+      active = false;
+      setDragging(false);
+    };
+
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  }, []);
 
   return (
-    <section id="testimonials" className="relative bg-white py-14 md:py-20">
+    <section className="relative py-14 md:py-20">
       <Container>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className={`${TYPE.h2} text-center`}
-        >
-          What people say
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.12 }}
-          className={`${TYPE.lead} mx-auto mt-4 hidden max-w-lg text-center sm:block`}
-        >
-          From the people I have designed with and shipped alongside.
-        </motion.p>
-
-        {/* Stage. Clipped horizontally so sheets arrive and leave off-frame.
-            The top padding is what gives the clip room to overhang the sheet
-            without being cut off by that same clipping. */}
-        <div
-          // max-w keeps the sheet at roughly 80% of the content column, so it
-          // reads as a large object with air around it rather than a panel
-          // stretched edge to edge.
-          className="relative mx-auto mt-8 w-full max-w-[840px] overflow-hidden px-1 pt-4 pb-6 sm:mt-14 md:mt-16"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-        >
-          {/* Every sheet stays mounted and is positioned by transform alone.
-              Nothing enters or leaves the tree, so there is no presence to
-              leak orphaned nodes, no reset frame at the wrap, and no layout
-              work during the slide. With three sheets that is cheaper than
-              mounting and unmounting one. */}
-          {/* Fixed per breakpoint because the sheets are absolutely
-              positioned. Set from the longest quote's measured height, not
-              guessed. Careful when changing the phone value: the sheet is
-              `h-full`, so it takes this height and centres its content
-              inside it. Measuring the sheet therefore measures this number
-              back, not the content. At 600px the shortest
-              quote sat in 115px of dead space top and bottom, which is what
-              made the section feel heavy on a phone; at 492 the two longer
-              quotes overflowed. 566 is the longest one measured at 390px
-              wide, with a little room. */}
-          <div className="relative h-[566px] sm:h-[560px] md:h-[460px]">
-            {testimonials.map((t, i) => {
-              const d = offsetOf(i);
-              const active = d === 0;
-              return (
-                <div
-                  key={t.name}
-                  className="absolute inset-0"
-                  style={{
-                    // Position is a plain CSS transform, not a JS-driven one.
-                    // It is declarative, so it is correct on the very first
-                    // paint and stays correct with no animation frames at
-                    // all — a background or throttled tab still lays the
-                    // sheets out properly instead of stacking them.
-                    transform: `translate3d(${d * 108}%,0,0) rotate(${d * 1.3}deg)`,
-                    transformOrigin: "center center",
-                    // The sheet wrapping round to the right jumps rather than
-                    // travels, or it would slide the whole way across frame.
-                    // It is off-frame at both ends, so the jump is never seen.
-                    transition:
-                      d === 1
-                        ? "none"
-                        : `transform ${SLIDE_S}s ${EASE_CSS}`,
-                    willChange: "transform",
-                  }}
-                  aria-hidden={!active}
-                  // Keeps parked sheets out of the tab order and off the
-                  // accessibility tree while they sit off-frame.
-                  inert={!active}
-                >
-                  <Sheet t={t} />
-                </div>
-              );
-            })}
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, ease: EASE }}
+              className="font-geist text-caption text-graphite tracking-[0.3em] uppercase"
+            >
+              What people say
+            </motion.p>
+            <motion.h2
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
+              className={`${TYPE.h2} mt-3`}
+            >
+              Hung out to read
+            </motion.h2>
           </div>
 
+          {/* Says the row moves. A strip that can be dragged and does not
+              say so is a strip most people never drag. */}
+          <p className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
+            ← Drag to see more →
+          </p>
         </div>
       </Container>
+
+      <div className="relative mt-12">
+        {/* The line itself, behind the pegs, running the full width. */}
+        <span
+          aria-hidden
+          className="bg-ink/20 absolute inset-x-0 top-[18px] h-px"
+        />
+
+        <div
+          ref={rail}
+          // `overscroll-x-contain` stops a sideways throw from turning
+          // into a browser back-gesture at the end of the rail.
+          className={`no-scrollbar overflow-x-auto overscroll-x-contain pt-2 pb-10 ${
+            dragging ? "cursor-grabbing select-none" : "cursor-grab"
+          }`}
+          tabIndex={0}
+          role="region"
+          aria-label="Recommendations, scroll sideways for more"
+        >
+          <ul className="m-0 flex w-max list-none items-start gap-6 px-6 md:px-10">
+            {testimonials.map((t, i) => (
+              <Card key={t.name + t.role} t={t} i={i} />
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

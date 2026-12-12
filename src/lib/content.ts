@@ -916,12 +916,29 @@ export const education = [
   { degree: "B.Tech in CSE", school: "Ajay Kumar Garg Engineering College", period: "2022 – 2026" },
 ];
 
+/**
+ * Recommendations, in their own words.
+ *
+ * `relationship` and `when` are the line LinkedIn prints above each one:
+ * who the person was to Kavita and when they wrote it. They do more work
+ * than a job title alone, because "managed Kavita directly" or "was
+ * Kavita's client" is what tells a reader how much the praise is worth.
+ *
+ * Quotes are never trimmed or tidied. Two of these run long and two are
+ * short; the cards hang from a line and are free to be different
+ * lengths, which is the point of hanging them.
+ *
+ * `photo` is optional. The two recommendations taken from LinkedIn have
+ * no portrait here, and lifting their profile pictures off LinkedIn is
+ * not something to do without asking, so those cards show initials.
+ */
 export const testimonials = [
   {
     quote:
       "Kavita consistently deliver creative, user-focused website designs with robust responsiveness across devices, showing strong technical and design expertise. Her professional traits responsiveness, adaptability, and excellent communication makes her a reliable and valued collaborator on any team.",
     name: "Harsh Kumar",
     role: "CTO, Clean4Wheels",
+    relationship: "Worked with Kavita on Clean4Wheels",
     photo: "/people/harsh-kumar.png",
   },
   {
@@ -929,6 +946,7 @@ export const testimonials = [
       "I have worked on many projects with Kavita as a designer, and it has always been a great experience. She always brings fresh ideas and helps the team see why every small detail, even a single pixel, matters. I’ve learned a lot from her, how to truly connect with users, how to think from their point of view, and how to turn feedback into better designs. She also taught me the importance of iterating fast, staying calm under tight deadlines, and keeping the focus on solving real problems rather than just creating pretty designs.",
     name: "Harsh",
     role: "Product Designer, SuperKalam",
+    relationship: "Designed alongside Kavita",
     photo: "/people/harsh.png",
   },
   {
@@ -936,7 +954,24 @@ export const testimonials = [
       "Working with Kavita was an absolute pleasure. She brings not just strong product design skills but also a genuine curiosity that makes her stand out. Kavita has this rare ability to ask the right questions, understand both users and business needs, and then turn that into simple, effective design solutions. Beyond her work, she’s collaborative, dependable, and someone any team would be lucky to have.",
     name: "Manav Kothari",
     role: "Founder, Nioclass",
+    relationship: "Kavita's client",
     photo: "/people/manav-kothari.png",
+  },
+  {
+    quote:
+      "I had the pleasure of working with Kavita Yadav and was impressed by her strong knowledge of UI/UX design, creativity, and problem-solving abilities. She has a good understanding of design principles and the ability to translate requirements into intuitive and user-friendly designs. Her attention to detail, dedication, and willingness to learn make her a valuable addition to any team. Kavita consistently demonstrated professionalism, excellent communication skills, and a collaborative approach to work. She is receptive to feedback and always strives to deliver quality results. I highly recommend Kavita as a talented and dedicated UI/UX Designer and wish her continued success in her professional journey.",
+    name: "Harsh Agrawal",
+    role: "Software Engineer at Gojek",
+    relationship: "Managed Kavita directly",
+    when: "Dec 2026",
+  },
+  {
+    quote:
+      "I worked with Kavita on the Thrift Guide US website, where she handled the UX/UI design in Figma. She understood the requirements well, delivered clean and user-friendly designs, and was responsive to feedback. I would recommend her for UX/UI design projects.",
+    name: "Anshul Chauhan",
+    role: "Builds AI-powered platforms and workflow automation",
+    relationship: "Kavita's client",
+    when: "Oct 2026",
   },
 ];
 
