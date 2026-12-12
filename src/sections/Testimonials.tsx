@@ -244,7 +244,10 @@ export default function Testimonials() {
   return (
     <section ref={section} className="relative py-14 md:py-20">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        {/* No "drag to see more" label. The row now moves on its own, so
+            the affordance is the motion itself: a line that is already
+            travelling does not need to be told it can be pushed. */}
+        <div>
           <div>
             <motion.p
               initial={{ opacity: 0 }}
@@ -265,10 +268,6 @@ export default function Testimonials() {
               Hung out to read
             </motion.h2>
           </div>
-
-          <p className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
-            ← Drag to see more →
-          </p>
         </div>
       </Container>
 
