@@ -103,12 +103,30 @@ export default function LogoStrip() {
               whileHover={{ scale: 1.08 }}
               transition={{ duration: 0.35, ease: EASE }}
             >
+              {/*
+                One treatment for all seven: desaturated, at one weight.
+
+                Five of these marks happen to be monochrome and two are
+                not, so left alone the strip had Intelgrader's blue and
+                Aumraa's teal pulling against five greys — the eye went to
+                whichever brand happened to own a colour, which is the
+                opposite of what a client strip is for. Greyscale is the
+                convention for exactly that reason, and it suits this site
+                in particular: the page is pure white with one accent at a
+                time, and seven brand palettes would be the loudest thing
+                on it.
+
+                No colour-on-hover reveal, deliberately. The row already
+                drifts, skews with scroll velocity and scales under the
+                pointer; a colour pop on top of that is one effect too
+                many. Hover lifts the weight instead.
+              */}
               <img
                 src={m.src}
                 alt={m.name}
                 loading="lazy"
                 style={{ height: m.h }}
-                className="w-auto opacity-90 transition-opacity duration-300 hover:opacity-100"
+                className="w-auto opacity-70 grayscale transition-opacity duration-300 hover:opacity-100"
               />
             </motion.div>
           ))}

@@ -409,15 +409,15 @@ export const beyondScreen = [
  */
 export const workStatement = {
   /**
-   * Broken by hand, into two lines of about the same length.
+   * One line, and short enough to stay one.
    *
-   * Left to wrap on its own it put "time" alone on a second line, which
-   * reads as a mistake at this size. The break is after "built" rather
-   * than at the comma because it measures more even: 359 and 301 against
-   * 286 and 383 at the width this sits in.
+   * It used to be "Products people use, built / one decision at a time"
+   * with a hand-placed break, because left to wrap it stranded "time" on
+   * its own. Dropping "built" makes the whole thing fit on a single line
+   * at the width this sits in, so there is no break to place and nothing
+   * to re-measure when the type scale moves.
    */
-  headingLine: "Products people use, built",
-  headingBefore: "one",
+  headingBefore: "Products people use, one",
   /** The orange word. Fun's heading accents one word too, never two. */
   headingAccent: "decision",
   headingAfter: "at a time",

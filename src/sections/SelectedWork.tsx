@@ -148,10 +148,8 @@ export default function SelectedWork() {
     <section id="work" className="relative py-14 md:py-20">
       <Container>
         {/* Short on purpose. The cards are the section. */}
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <h2 className={TYPE.h2}>
-            {workStatement.headingLine}
-            <br />
             {workStatement.headingBefore}{" "}
             {/* The same orange italic word the Fun heading uses, so the two
                 sections read as one site rather than two designs. */}
@@ -179,7 +177,7 @@ export default function SelectedWork() {
             shorter window could not honour.
           */
           className={
-            pinned ? "sticky top-0 flex h-screen items-center pb-[5.5rem]" : ""
+            pinned ? "sticky top-0 flex h-screen items-center pb-10" : ""
           }
         >
           <Container>
@@ -294,7 +292,7 @@ function ProjectPanel({
       aria-hidden={pinned && !live}
       // No heading on the card any more, so it needs a name of its own.
       aria-label={item.meta}
-      className={`border-ink/[0.08] rounded-cards grid gap-8 border p-7 sm:p-9 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:p-11 ${
+      className={`border-ink/[0.08] rounded-cards grid gap-7 border p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10 lg:p-9 ${
         theme.surface
       } ${
         pinned
