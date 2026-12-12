@@ -1,44 +1,50 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useAnimationFrame, useInView, useMotionValue } from "framer-motion";
 import { testimonials } from "../lib/content";
 import { Container, EASE } from "../components/ui";
 import { TYPE } from "../lib/type";
 
 /**
- * Recommendations, pegged to a line.
+ * Recommendations, pegged to a line that never stops moving.
  *
- * It replaces a single sheet that cross-faded between three quotes on a
- * timer. That had two problems once there were five: a carousel shows
- * one thing and hides the rest, so four of five were always invisible,
- * and the stage had to be a fixed height set from the longest quote,
- * which left the short ones floating in dead space.
+ * It replaces a single sheet that cross-faded between quotes on a timer.
+ * With five that fails twice: four of five are always hidden, and the
+ * stage has to be a fixed height set from the longest quote, so the
+ * short ones float in dead space. Hanging them puts every one on screen
+ * and lets them be different lengths on purpose.
  *
- * Hanging them instead solves both. Every card is on screen at once, and
- * because they hang from a common line rather than sitting in a box,
- * they are free to be different lengths — a two-line recommendation and
- * a ten-line one look deliberate side by side instead of looking like a
- * layout bug.
+ * **The drift is continuous.** The track is translated by a motion value
+ * every frame and wrapped at half its width, with the list rendered
+ * twice, so there is no end to reach and no pause between passes. An
+ * earlier version used the element's own `overflow-x`, which was better
+ * for accessibility but could only ever scroll to an end and stop.
  *
- * **Scrolling is native.** The rail is an `overflow-x-auto` element, so
- * a trackpad, a touch swipe, a keyboard and a screen reader all work
- * without being reimplemented. The pointer-drag below is added on top
- * for mouse users, who have no other way to pan a horizontal strip.
+ * Dragging adds to the same offset rather than fighting it, so a throw
+ * nudges the line along and the drift carries on from wherever it lands.
  *
- * Shadows are on purpose and are the sanctioned exception: these read as
+ * **Cards drop in.** On the section's first appearance each card falls
+ * from the line with a short stagger, left to right, so the row reads as
+ * something hung rather than something that was always there.
+ *
+ * Shadows are deliberate and are the sanctioned exception: these are
  * paper pegged to a line, the same licence the old sheet had.
  */
 
-/** Pale grounds from the site's own palette, cycled by position. */
-const TINTS = [
-  "var(--color-mint-wash)",
-  "var(--color-lavender-wash)",
-  "var(--color-peach-wash)",
-  "var(--color-powder-blue)",
-  "var(--color-solar-wash)",
-];
+/**
+ * Pale grounds, mixed well down towards white.
+ *
+ * The first version used the palette's washes at full strength and the
+ * row came out as five saturated blocks competing with each other and
+ * with the work above it. These sit a few steps up from the page, enough
+ * to tell the cards apart and no more.
+ */
+const TINTS = ["#eef7f2", "#f3effa", "#fdf1ea", "#edf3fb", "#fdf7e6"];
 
-/** A degree or two each way, so the line looks hung rather than printed. */
-const TILT = [-1.6, 1.1, -0.8, 1.7, -1.2];
+/** A degree or so each way, so the line looks hung rather than printed. */
+const TILT = [-1.4, 0.9, -0.7, 1.3, -1];
+
+/** Pixels per second the line travels, left, forever. */
+const DRIFT = 26;
 
 function initials(name: string) {
   return name
@@ -56,7 +62,6 @@ function Peg() {
       className="absolute -top-3.5 left-1/2 z-20 flex h-7 w-5 -translate-x-1/2 items-start justify-center rounded-[3px] shadow-[0_1px_2px_rgba(10,13,18,0.25)]"
       style={{ background: "linear-gradient(180deg,#e2b681 0%,#c9975f 100%)" }}
     >
-      {/* the spring, a darker seam across the middle */}
       <span className="mt-3 h-px w-full bg-[#9a6f3f]/50" />
     </span>
   );
@@ -65,21 +70,35 @@ function Peg() {
 function Card({
   t,
   i,
+  shown,
+  clone,
 }: {
   t: (typeof testimonials)[number];
   i: number;
+  shown: boolean;
+  clone?: boolean;
 }) {
   const when = "when" in t ? (t.when as string) : undefined;
   const photo = "photo" in t ? (t.photo as string) : undefined;
 
   return (
-    <li
+    <motion.li
+      // The second pass is decorative: a screen reader should hear each
+      // recommendation once, not twice.
+      aria-hidden={clone || undefined}
       className="relative w-[280px] shrink-0 pt-4 sm:w-[330px]"
+      initial={{ y: -36, opacity: 0 }}
+      animate={shown ? { y: 0, opacity: 1 } : undefined}
+      transition={{
+        duration: 0.6,
+        ease: EASE,
+        delay: clone ? 0 : Math.min(i * 0.09, 0.5),
+      }}
       style={{ rotate: `${TILT[i % TILT.length]}deg` }}
     >
       <Peg />
       <figure
-        className="rounded-cards-sm m-0 px-6 pt-7 pb-6 shadow-[0_1px_2px_rgba(10,13,18,0.08),0_14px_28px_-18px_rgba(10,13,18,0.35)]"
+        className="rounded-cards-sm m-0 px-6 pt-7 pb-6 shadow-[0_1px_2px_rgba(10,13,18,0.07),0_14px_28px_-18px_rgba(10,13,18,0.30)]"
         style={{ background: TINTS[i % TINTS.length] }}
       >
         <div className="flex items-center gap-3">
@@ -110,7 +129,7 @@ function Card({
 
         {/* The line LinkedIn prints above a recommendation: who they were
             to her, and when. It is what makes the praise mean something. */}
-        <p className="font-geist text-ink/55 text-caption mt-4 border-t border-dashed border-[color:rgba(10,13,18,0.18)] pt-3 tracking-[0.06em] uppercase">
+        <p className="font-geist text-ink/55 text-caption mt-4 border-t border-dashed border-[color:rgba(10,13,18,0.16)] pt-3 tracking-[0.06em] uppercase">
           {t.relationship}
           {when ? ` · ${when}` : ""}
         </p>
@@ -119,44 +138,85 @@ function Card({
           {t.quote}
         </blockquote>
       </figure>
-    </li>
+    </motion.li>
   );
 }
 
 export default function Testimonials() {
-  const rail = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+  const x = useMotionValue(0);
   const [dragging, setDragging] = useState(false);
+  const shown = useInView(section, { once: true, amount: 0.15 });
 
   /**
-   * Click-and-drag panning, for mice.
+   * One pass of the list, measured rather than assumed.
    *
-   * Listeners go on the element rather than on React props because the
-   * move and up handlers have to keep firing once the pointer leaves the
-   * rail, which is exactly what happens when you throw the line sideways.
-   * Pointer capture would do it too, but it also swallows the click that
-   * follows, so links inside a card stop working.
+   * The cards are different widths at different breakpoints and their
+   * heights vary with the quote, so the wrap point has to come from the
+   * rendered track. Re-measured on resize; until it is known the drift
+   * simply does not wrap.
+   */
+  const half = useRef(0);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const measure = () => {
+      half.current = el.scrollWidth / 2;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const paused = useRef(false);
+  useAnimationFrame((_, delta) => {
+    if (paused.current) return;
+    const w = half.current;
+    let next = x.get() - (DRIFT * delta) / 1000;
+    if (w > 0 && next <= -w) next += w;
+    x.set(next);
+  });
+
+  /**
+   * Drag adds to the same offset the drift writes, so the two compose
+   * instead of one overriding the other: let go mid-throw and the line
+   * carries on from where it is.
+   *
+   * Listeners are on `window` for move and up, because a throw regularly
+   * leaves the rail before it ends and React props on the element would
+   * stop tracking the moment it did.
    */
   useEffect(() => {
-    const el = rail.current;
+    const el = track.current?.parentElement;
     if (!el) return;
     let startX = 0;
-    let startLeft = 0;
+    let startOffset = 0;
     let active = false;
 
     const down = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
       active = true;
       startX = e.clientX;
-      startLeft = el.scrollLeft;
+      startOffset = x.get();
+      paused.current = true;
       setDragging(true);
     };
     const move = (e: PointerEvent) => {
       if (!active) return;
-      el.scrollLeft = startLeft - (e.clientX - startX);
+      const w = half.current;
+      let next = startOffset + (e.clientX - startX);
+      if (w > 0) {
+        // keep the offset inside one pass so the wrap stays seamless
+        while (next <= -w) next += w;
+        while (next > 0) next -= w;
+      }
+      x.set(next);
     };
     const up = () => {
       if (!active) return;
       active = false;
+      paused.current = false;
       setDragging(false);
     };
 
@@ -168,10 +228,21 @@ export default function Testimonials() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
-  }, []);
+  }, [x]);
+
+  const pass = (clone: boolean) =>
+    testimonials.map((t, i) => (
+      <Card
+        key={(clone ? "b" : "a") + t.name + t.role}
+        t={t}
+        i={i}
+        shown={shown}
+        clone={clone}
+      />
+    ));
 
   return (
-    <section className="relative py-14 md:py-20">
+    <section ref={section} className="relative py-14 md:py-20">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
@@ -195,8 +266,6 @@ export default function Testimonials() {
             </motion.h2>
           </div>
 
-          {/* Says the row moves. A strip that can be dragged and does not
-              say so is a strip most people never drag. */}
           <p className="font-geist text-caption text-fog tracking-[0.11em] uppercase">
             ← Drag to see more →
           </p>
@@ -211,21 +280,18 @@ export default function Testimonials() {
         />
 
         <div
-          ref={rail}
-          // `overscroll-x-contain` stops a sideways throw from turning
-          // into a browser back-gesture at the end of the rail.
-          className={`no-scrollbar overflow-x-auto overscroll-x-contain pt-2 pb-10 ${
+          className={`overflow-hidden pt-2 pb-10 ${
             dragging ? "cursor-grabbing select-none" : "cursor-grab"
           }`}
-          tabIndex={0}
-          role="region"
-          aria-label="Recommendations, scroll sideways for more"
         >
-          <ul className="m-0 flex w-max list-none items-start gap-6 px-6 md:px-10">
-            {testimonials.map((t, i) => (
-              <Card key={t.name + t.role} t={t} i={i} />
-            ))}
-          </ul>
+          <motion.ul
+            ref={track}
+            style={{ x }}
+            className="m-0 flex w-max list-none items-start gap-6 pl-6 md:pl-10"
+          >
+            {pass(false)}
+            {pass(true)}
+          </motion.ul>
         </div>
       </div>
     </section>

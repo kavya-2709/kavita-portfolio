@@ -163,21 +163,30 @@ export default function SelectedWork() {
 
       <div
         ref={pinRef}
-        className="relative mt-4 md:mt-6"
+        className="relative mt-1 md:mt-2"
         style={pinned ? { height: `${total * PER_CARD_VH}vh` } : undefined}
       >
         <div
           /*
-            Centred in the viewport, but biased upward by the bottom
-            padding. Dead centre put the tag 204px below the heading at
-            1440x900, which is most of the gap and all of it slack: 56 from
-            this block's own margin and 148 from the centring. The padding
-            takes a chunk out of the box being centred in, so the block
-            sits higher without being pinned to a fixed offset that a
-            shorter window could not honour.
+            Centred in the space the floating header leaves, not in the
+            raw viewport.
+
+            Centring against the whole window put the keyword tag and the
+            client mark directly under the capsule, where they read as
+            part of it. The tag sits above the card inside this block, so
+            it is the first thing the centring pushes into the header.
+
+            The offset is on `top` and the height, not on padding. Padding
+            applies whether or not the block is stuck, so a `pt-28` left a
+            112px hole under the heading for the whole approach to the
+            section and only did its job once the block engaged. Sticking
+            at `top-28` against a viewport-minus-28 box puts the content
+            below the header when stuck and adds nothing when it is not.
           */
           className={
-            pinned ? "sticky top-0 flex h-screen items-center pb-10" : ""
+            pinned
+              ? "sticky top-28 flex h-[calc(100vh-7rem)] items-center pb-6"
+              : ""
           }
         >
           <Container>

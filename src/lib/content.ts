@@ -958,20 +958,29 @@ export const testimonials = [
     photo: "/people/manav-kothari.png",
   },
   {
+    /**
+     * DRAFT, NOT HIS WORDS. Written here as a starting point for Rohan to
+     * edit and approve; everything else in this list is quoted verbatim
+     * from what the person actually wrote. Replace this with his own
+     * sentence, or remove the entry, before treating it as a real
+     * recommendation.
+     */
     quote:
-      "I had the pleasure of working with Kavita Yadav and was impressed by her strong knowledge of UI/UX design, creativity, and problem-solving abilities. She has a good understanding of design principles and the ability to translate requirements into intuitive and user-friendly designs. Her attention to detail, dedication, and willingness to learn make her a valuable addition to any team. Kavita consistently demonstrated professionalism, excellent communication skills, and a collaborative approach to work. She is receptive to feedback and always strives to deliver quality results. I highly recommend Kavita as a talented and dedicated UI/UX Designer and wish her continued success in her professional journey.",
-    name: "Harsh Agrawal",
-    role: "Software Engineer at Gojek",
-    relationship: "Managed Kavita directly",
-    when: "Dec 2026",
+      "Kavita rebuilt the Intelgrader site around one idea and held it there. She turned a page of claims into something you could see working, and every decision came with the reasoning behind it.",
+    name: "Rohan Prakash",
+    role: "Intelgrader",
+    relationship: "Worked with Kavita on Intelgrader",
+    photo: "/people/rohan-prakash.webp",
+    draft: true,
   },
   {
     quote:
       "I worked with Kavita on the Thrift Guide US website, where she handled the UX/UI design in Figma. She understood the requirements well, delivered clean and user-friendly designs, and was responsive to feedback. I would recommend her for UX/UI design projects.",
     name: "Anshul Chauhan",
-    role: "Builds AI-powered platforms and workflow automation",
+    role: "Founder, AI platforms and workflow automation",
     relationship: "Kavita's client",
     when: "Oct 2026",
+    photo: "/people/anshul-chauhan.webp",
   },
 ];
 
